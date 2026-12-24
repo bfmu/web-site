@@ -25,6 +25,9 @@ export class GithubStrategy
 
   async onModuleInit() {
     await this.initialize();
+    this.dynamicPassport.onOAuthConfigChange('github', () =>
+      this.initialize(),
+    );
   }
 
   async initialize() {
@@ -38,6 +41,9 @@ export class GithubStrategy
         (this as any)._callbackURL = config.callbackURL;
         console.log('✅ GitHub OAuth strategy initialized with dynamic config');
       } else {
+        // Sin configuración válida, no seguir usando credenciales anteriores
+        (this as any)._oauth2._clientId = 'placeholder';
+        (this as any)._oauth2._clientSecret = 'placeholder';
         console.warn(
           '⚠️ GitHub OAuth not configured. Login with GitHub will not work.',
         );
@@ -47,12 +53,8 @@ export class GithubStrategy
     }
   }
 
-  async validate(
-    accessToken: string,
-    refreshToken: string,
-    profile: any,
-    done: any,
-  ): Promise<any> {
-    done(null, profile);
+  // Nest llama a done() con el valor devuelto; llamarlo también acá respondía dos veces
+  validate(_accessToken: string, _refreshToken: string, profile: any): any {
+    return profile;
   }
 }
