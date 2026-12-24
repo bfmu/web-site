@@ -1,4 +1,4 @@
-import { getBackendApiUrl } from './env';
+import { getBackendFetchApiUrl } from './env';
 
 export interface Book {
   _id: string;
@@ -13,7 +13,7 @@ export interface Book {
 }
 
 function getBooksUrl(): string {
-  return `${getBackendApiUrl().replace(/\/$/, '')}/books`;
+  return `${getBackendFetchApiUrl().replace(/\/$/, '')}/books`;
 }
 
 export async function fetchBooks(): Promise<Book[]> {

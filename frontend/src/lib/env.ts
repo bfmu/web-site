@@ -20,31 +20,29 @@ function getBackendUrlEnv(): string {
   );
 }
 
-function getBackendUrlSsrEnv(): string | undefined {
-  return (
-    import.meta.env.PUBLIC_BACKEND_URL_SSR ||
-    import.meta.env.BACKEND_URL_SSR ||
-    import.meta.env.PUBLIC_API_URL_DOCKER // Compatibilidad con configuración anterior
-  );
+/**
+ * Obtiene la URL pública del backend.
+ * Es la única que puede terminar en el HTML o en props de islas: el navegador
+ * no puede resolver la dirección interna de Docker.
+ */
+export function getBackendUrl(): string {
+  const url = getBackendUrlEnv();
+  return url.endsWith('/') ? url : `${url}/`;
 }
 
 /**
- * Obtiene la URL base del backend
- * - En el cliente (navegador): siempre PUBLIC_BACKEND_URL
- * - En el servidor (SSR): PUBLIC_BACKEND_URL_SSR si existe (Docker), sino PUBLIC_BACKEND_URL
+ * Obtiene la URL base de la API para hacer fetch.
+ * - En el servidor (SSR): PUBLIC_BACKEND_URL_SSR si existe (red interna de Docker).
+ *   Se lee de process.env en runtime porque import.meta.env queda fijo al compilar.
+ * - En el navegador: la URL pública.
+ * No usar para construir URLs que se envían al navegador.
  */
-export function getBackendUrl(): string {
-  const isClient = typeof window !== 'undefined';
-
-  if (!isClient && import.meta.env.SSR) {
-    const ssrUrl = getBackendUrlSsrEnv();
-    if (ssrUrl) {
-      return ssrUrl.endsWith('/') ? ssrUrl : `${ssrUrl}/`;
-    }
-  }
-
-  const url = getBackendUrlEnv();
-  return url.endsWith('/') ? url : `${url}/`;
+export function getBackendFetchApiUrl(): string {
+  const ssrUrl =
+    typeof window === 'undefined'
+      ? process.env.PUBLIC_BACKEND_URL_SSR || process.env.BACKEND_URL_SSR
+      : undefined;
+  return ssrUrl ? `${ssrUrl.replace(/\/$/, '')}/api` : getBackendApiUrl();
 }
 
 /**

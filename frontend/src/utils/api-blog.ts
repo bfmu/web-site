@@ -1,6 +1,6 @@
 // Utilidades para consumir la API REST del backend de blog
 
-import { getBackendApiUrl } from '../lib/env';
+import { getBackendFetchApiUrl } from '../lib/env';
 
 // Función helper para construir URLs correctamente
 function buildUrl(...parts: string[]): string {
@@ -11,7 +11,7 @@ function buildUrl(...parts: string[]): string {
 }
 
 function getBlogApiUrl(): string {
-  return buildUrl(getBackendApiUrl(), 'blog');
+  return buildUrl(getBackendFetchApiUrl(), 'blog');
 }
 
 // Permitir ver borradores en frontend si PUBLIC_SHOW_DRAFTS=true (solo para desarrollo/admin)
@@ -63,7 +63,7 @@ export async function fetchTags(params: Record<string, any> = {}): Promise<any> 
 // ==================== GALLERY API ====================
 
 function getGalleryApiUrl(): string {
-  return buildUrl(getBackendApiUrl(), 'gallery');
+  return buildUrl(getBackendFetchApiUrl(), 'gallery');
 }
 
 export interface GalleryAlbum {
