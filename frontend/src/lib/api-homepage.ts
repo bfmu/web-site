@@ -1,4 +1,4 @@
-import { getBackendApiUrl } from './env';
+import { getBackendFetchApiUrl } from './env';
 
 export interface HomepageSection {
   id: string;
@@ -11,7 +11,7 @@ export interface HomepageConfigResponse {
   sections: HomepageSection[];
 }
 
-const HOMEPAGE_CONFIG_URL = `${getBackendApiUrl()}/homepage`;
+const HOMEPAGE_CONFIG_URL = `${getBackendFetchApiUrl()}/homepage`;
 
 /**
  * Obtiene la configuración de la página de inicio desde la API.

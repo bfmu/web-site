@@ -46,7 +46,7 @@ export const navBarConfig: NavBarConfig = {
     // LinkPreset.About, // Oculto del navbar
     {
       name: "Portafolio",
-      url: "https://portfolio.bfmu.dev/", // Internal links should not include the base path, as it is automatically added
+      url: "https://portafolio.bfmu.dev/", // Internal links should not include the base path, as it is automatically added
       external: true, // Show an external link icon and will open in a new tab
       openInNewTab: false,
     },

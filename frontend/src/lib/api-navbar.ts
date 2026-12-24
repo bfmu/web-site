@@ -1,4 +1,4 @@
-import { getBackendApiUrl } from './env';
+import { getBackendFetchApiUrl } from './env';
 
 export interface NavBarLink {
   name: string;
@@ -12,7 +12,7 @@ export interface NavbarConfigResponse {
   links: NavBarLink[];
 }
 
-const NAVBAR_CONFIG_URL = `${getBackendApiUrl()}/navbar`;
+const NAVBAR_CONFIG_URL = `${getBackendFetchApiUrl()}/navbar`;
 
 /**
  * Obtiene la configuración del navbar desde la API.

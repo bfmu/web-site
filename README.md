@@ -63,6 +63,23 @@ PUBLIC_BACKEND_URL=http://localhost:3000/
 PUBLIC_WEB_SITE_URL=http://localhost:4321/
 ```
 
+## 🍓 Producción (Raspberry Pi + Cloudflare Tunnel)
+
+`bfmu.dev` corre en una Raspberry Pi y se publica con Cloudflare Tunnel, sin abrir puertos en el router. El override `docker-compose.pi.yml` agrega `cloudflared` y no levanta Loki, Promtail ni Grafana.
+
+Para actualizar, desde `~/web-site` en la Pi:
+
+```bash
+git pull --ff-only origin develop
+docker compose -f docker-compose.prod.yml -f docker-compose.pi.yml build backend frontend
+docker compose -f docker-compose.prod.yml -f docker-compose.pi.yml up -d mongodb backend frontend nginx cloudflared
+docker compose -f docker-compose.prod.yml -f docker-compose.pi.yml up -d --force-recreate --no-deps nginx
+```
+
+- Las URLs `PUBLIC_*` quedan fijas al compilar: si cambian en `.env`, hay que recompilar el frontend.
+- `~/web-site-tunnel` guarda `config.yml` y la credencial del túnel, fuera del repositorio.
+- El plan gratuito de Cloudflare limita cada subida a 100 MB.
+
 ## 📚 Documentación
 
 Toda la documentación está organizada en la carpeta [`docs/`](docs/README.md) con un gestor de documentación (Docsify):

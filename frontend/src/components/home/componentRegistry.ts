@@ -105,7 +105,7 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSection[] = [
         {
           titulo: '💻 Portafolio',
           descripcion: 'Proyectos destacados de desarrollo de software.',
-          enlace: 'https://portfolio.bfmu.dev',
+          enlace: 'https://portafolio.bfmu.dev',
           icono: 'portfolio',
         },
       ],
