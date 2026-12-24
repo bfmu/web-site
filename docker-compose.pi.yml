@@ -1,0 +1,23 @@
+# Raspberry Pi override. Use together with docker-compose.prod.yml:
+#   docker compose -f docker-compose.prod.yml -f docker-compose.pi.yml up -d mongodb backend frontend nginx cloudflared
+# The Loki/Promtail/Grafana services are left out on purpose by naming the services.
+services:
+  nginx:
+    ports:
+      # Loopback only: reachable through an SSH tunnel, never directly from the LAN.
+      - "127.0.0.1:8090:80"
+
+  # Publishes the site through Cloudflare Tunnel; no router ports are opened.
+  # config.yml and the tunnel credentials live outside the repository.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: website-cloudflared
+    restart: unless-stopped
+    user: "1000:1000"
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    volumes:
+      - ${HOME}/web-site-tunnel:/etc/cloudflared:ro
+    networks:
+      - internal
+    depends_on:
+      - nginx

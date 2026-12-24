@@ -1,8 +1,9 @@
-FROM node:lts AS base
+FROM node:22 AS base
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml ./
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Uses the pnpm version pinned in package.json ("packageManager")
+RUN corepack enable && corepack prepare --activate
 
 # Instala las dependencias de producción
 FROM base AS prod-deps
