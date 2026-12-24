@@ -54,6 +54,22 @@ export class DynamicPassportService implements OnModuleInit {
   }
 
   /**
+   * Ejecuta el handler cuando cambia la configuración de un provider,
+   * con el cache ya limpio
+   */
+  onOAuthConfigChange(
+    provider: 'google' | 'github',
+    handler: () => Promise<void>,
+  ): void {
+    this.settingsService.onConfigChange((type, service) => {
+      if (type === 'oauth' && service === provider) {
+        this.configCache.delete(provider);
+        void handler();
+      }
+    });
+  }
+
+  /**
    * Fuerza la recarga de la configuración de un provider
    */
   async reloadConfig(provider: string): Promise<void> {

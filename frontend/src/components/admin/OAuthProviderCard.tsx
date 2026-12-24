@@ -1,4 +1,4 @@
-import { useState, useEffect, type ReactElement } from 'react';
+import { useState, useEffect, useRef, type ReactElement } from 'react';
 import { showSuccess, showError, showWarning } from '@/lib/notifications';
 import { getBackendUrl } from '../../lib/env';
 
@@ -14,6 +14,8 @@ export default function OAuthProviderCard({ provider, title, description, icon }
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
+  // El intervalo que vigila el popup necesita el valor actual, no el del render en que se creó
+  const testPendingRef = useRef(false);
   const [showSecret, setShowSecret] = useState(false);
   const [formData, setFormData] = useState({
     clientId: '',
@@ -29,10 +31,13 @@ export default function OAuthProviderCard({ provider, title, description, icon }
 
     // Agregar listener para mensajes del popup de test
     const handleMessage = (event: MessageEvent) => {
+      if (event.origin !== new URL(getApiUrl(), window.location.href).origin) return;
       if (event.data.type === 'oauth-test-success' && event.data.provider === provider) {
+        testPendingRef.current = false;
         showSuccess(`✅ ${event.data.message}`);
         setTesting(false);
       } else if (event.data.type === 'oauth-test-error' && event.data.provider === provider) {
+        testPendingRef.current = false;
         showError(`❌ Error en el test: ${event.data.error}`);
         setTesting(false);
       }
@@ -132,7 +137,7 @@ export default function OAuthProviderCard({ provider, title, description, icon }
     const top = (window.screen.height - height) / 2;
     
     const apiUrl = getApiUrl();
-    const testUrl = `${apiUrl}api/settings/oauth/${provider}/test`;
+    const testUrl = `${apiUrl}api/auth/${provider}?test=true`;
     
     const popup = window.open(
       testUrl,
@@ -146,11 +151,14 @@ export default function OAuthProviderCard({ provider, title, description, icon }
       return;
     }
     
+    testPendingRef.current = true;
+
     // Verificar cierre del popup
     const checkPopup = setInterval(() => {
       if (popup && popup.closed) {
         clearInterval(checkPopup);
-        if (testing) {
+        if (testPendingRef.current) {
+          testPendingRef.current = false;
           setTesting(false);
           showWarning('Test cancelado');
         }

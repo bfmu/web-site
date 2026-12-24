@@ -8,9 +8,7 @@ import {
   UseGuards,
   HttpException,
   HttpStatus,
-  Res,
 } from '@nestjs/common';
-import { Response } from 'express';
 import { SettingsService } from './settings.service';
 import { UpdateOAuthProviderDto } from './dto/oauth-provider.dto';
 import { UpdateApiIntegrationDto } from './dto/api-integration.dto';
@@ -121,40 +119,6 @@ export class SettingsController {
     } catch (_error) {
       throw new HttpException(
         'Failed to delete OAuth provider',
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
-  }
-
-  /**
-   * Inicia un flujo de test OAuth para validar la configuración
-   * Requiere autenticación y rol admin
-   */
-  @Get('oauth/:provider/test')
-  @UseGuards(JwtAuthGuard, AdminGuard)
-  async testOAuthProvider(
-    @Param('provider') provider: string,
-    @Res() res: Response,
-  ) {
-    try {
-      const validProviders = ['google', 'github'];
-      if (!validProviders.includes(provider)) {
-        throw new HttpException(
-          `Invalid OAuth provider. Valid providers: ${validProviders.join(', ')}`,
-          HttpStatus.BAD_REQUEST,
-        );
-      }
-
-      // Redirigir a la ruta de auth pero en modo test
-      // Usaremos un query param ?test=true para identificarlo
-      const authUrl = `/api/auth/${provider}?test=true`;
-      return res.redirect(authUrl);
-    } catch (error) {
-      if (error instanceof HttpException) {
-        throw error;
-      }
-      throw new HttpException(
-        'Failed to test OAuth provider',
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }

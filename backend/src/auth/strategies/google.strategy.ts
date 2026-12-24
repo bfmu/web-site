@@ -1,6 +1,6 @@
 import { Injectable, OnModuleInit } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
-import { Strategy, VerifyCallback } from 'passport-google-oauth20';
+import { Strategy } from 'passport-google-oauth20';
 import { ConfigService } from '@nestjs/config';
 import { DynamicPassportService } from '../services/dynamic-passport.service';
 
@@ -25,6 +25,9 @@ export class GoogleStrategy
 
   async onModuleInit() {
     await this.initialize();
+    this.dynamicPassport.onOAuthConfigChange('google', () =>
+      this.initialize(),
+    );
   }
 
   async initialize() {
@@ -38,6 +41,9 @@ export class GoogleStrategy
         (this as any)._callbackURL = config.callbackURL;
         console.log('✅ Google OAuth strategy initialized with dynamic config');
       } else {
+        // Sin configuración válida, no seguir usando credenciales anteriores
+        (this as any)._oauth2._clientId = 'placeholder';
+        (this as any)._oauth2._clientSecret = 'placeholder';
         console.warn(
           '⚠️ Google OAuth not configured. Login with Google will not work.',
         );
@@ -47,12 +53,8 @@ export class GoogleStrategy
     }
   }
 
-  async validate(
-    accessToken: string,
-    refreshToken: string,
-    profile: any,
-    done: VerifyCallback,
-  ): Promise<any> {
-    done(null, profile);
+  // Nest llama a done() con el valor devuelto; llamarlo también acá respondía dos veces
+  validate(_accessToken: string, _refreshToken: string, profile: any): any {
+    return profile;
   }
 }

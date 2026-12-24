@@ -16,7 +16,6 @@ import {
 } from '@nestjs/common';
 import { Throttle, ThrottlerGuard } from '@nestjs/throttler';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { AuthGuard } from '@nestjs/passport';
 import { Response, Request } from 'express';
 import {
   ApiTags,
@@ -33,6 +32,11 @@ import { LoginDto } from './dto/login.dto';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { CreateUserDto } from './dto/create-user.dto';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
+import {
+  GithubAuthGuard,
+  GoogleAuthGuard,
+  isOAuthTestCallback,
+} from './guards/oauth.guard';
 import { RolesGuard } from './guards/roles.guard';
 import { Roles } from './decorators/roles.decorator';
 import { CurrentUser } from './decorators/current-user.decorator';
@@ -64,38 +68,17 @@ export class AuthController {
   }
 
   @Get('google')
-  @UseGuards(AuthGuard('google'))
+  @UseGuards(GoogleAuthGuard)
   @ApiOperation({ summary: 'Iniciar sesión con Google' })
   async googleAuth() {
     // Redirige automáticamente a Google
   }
 
   @Get('google/callback')
-  @UseGuards(AuthGuard('google'))
+  @UseGuards(GoogleAuthGuard)
   async googleAuthRedirect(@Req() req: Request, @Res() res: Response) {
-    // Verificar si es un test
-    const isTest = req.query.test === 'true';
-
-    if (isTest) {
-      // En modo test, enviar mensaje al window.opener (popup)
-      return res.send(`
-        <html>
-          <body>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({
-                  type: 'oauth-test-success',
-                  provider: 'google',
-                  message: 'Configuración de Google OAuth validada exitosamente'
-                }, '*');
-                window.close();
-              } else {
-                document.body.innerHTML = '<h2>✅ Test exitoso! Puedes cerrar esta ventana.</h2>';
-              }
-            </script>
-          </body>
-        </html>
-      `);
+    if (isOAuthTestCallback(req)) {
+      return res.send(this.renderOAuthTestResult('google', req));
     }
 
     // Flujo normal de login
@@ -111,38 +94,17 @@ export class AuthController {
   }
 
   @Get('github')
-  @UseGuards(AuthGuard('github'))
+  @UseGuards(GithubAuthGuard)
   @ApiOperation({ summary: 'Iniciar sesión con GitHub' })
   async githubAuth() {
     // Redirige automáticamente a GitHub
   }
 
   @Get('github/callback')
-  @UseGuards(AuthGuard('github'))
+  @UseGuards(GithubAuthGuard)
   async githubAuthRedirect(@Req() req: Request, @Res() res: Response) {
-    // Verificar si es un test
-    const isTest = req.query.test === 'true';
-
-    if (isTest) {
-      // En modo test, enviar mensaje al window.opener (popup)
-      return res.send(`
-        <html>
-          <body>
-            <script>
-              if (window.opener) {
-                window.opener.postMessage({
-                  type: 'oauth-test-success',
-                  provider: 'github',
-                  message: 'Configuración de GitHub OAuth validada exitosamente'
-                }, '*');
-                window.close();
-              } else {
-                document.body.innerHTML = '<h2>✅ Test exitoso! Puedes cerrar esta ventana.</h2>';
-              }
-            </script>
-          </body>
-        </html>
-      `);
+    if (isOAuthTestCallback(req)) {
+      return res.send(this.renderOAuthTestResult('github', req));
     }
 
     // Flujo normal de login
@@ -155,6 +117,41 @@ export class AuthController {
       result.tokens.refreshToken
     }`;
     res.redirect(redirectUrl);
+  }
+
+  /**
+   * Página que se muestra en el popup de prueba: avisa al panel y se cierra.
+   * No incluye tokens ni inicia sesión.
+   */
+  private renderOAuthTestResult(
+    provider: 'google' | 'github',
+    req: Request,
+  ): string {
+    const error = (req as any).oauthTestError;
+    const message = error
+      ? { type: 'oauth-test-error', provider, error }
+      : {
+          type: 'oauth-test-success',
+          provider,
+          message: 'Configuración validada exitosamente',
+        };
+
+    return `
+      <!DOCTYPE html>
+      <html lang="es">
+        <head><meta charset="UTF-8"><title>Prueba de OAuth</title></head>
+        <body>
+          <h2>${error ? `❌ ${error}` : '✅ Prueba exitosa'}</h2>
+          <p>Puedes cerrar esta ventana.</p>
+          <script>
+            if (window.opener) {
+              window.opener.postMessage(${JSON.stringify(message)}, '*');
+              window.close();
+            }
+          </script>
+        </body>
+      </html>
+    `;
   }
 
   @Post('refresh')
