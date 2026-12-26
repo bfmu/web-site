@@ -144,7 +144,10 @@ describe('MediaController.upload', () => {
   });
 
   it('rechaza un mimetype no soportado', async () => {
-    const file = buildFile({ mimetype: 'application/pdf', originalname: 'doc.pdf' });
+    const file = buildFile({
+      mimetype: 'application/pdf',
+      originalname: 'doc.pdf',
+    });
     await expect(controller.upload(file)).rejects.toThrow(BadRequestException);
     // El temporal de multer se limpia incluso cuando el upload se rechaza.
     expect(fsMock.rmSync).toHaveBeenCalledWith(file.path, { force: true });
@@ -270,7 +273,9 @@ describe('MediaController.processVideoInBackground', () => {
       'media-id-1',
       expect.objectContaining({
         processingStatus: 'ready',
-        thumbnailPath: expect.stringMatching(/\/uploads\/images\/.*-thumb\.jpg$/),
+        thumbnailPath: expect.stringMatching(
+          /\/uploads\/images\/.*-thumb\.jpg$/,
+        ),
       }),
     );
     // Camino feliz: el archivo final nunca se borra.

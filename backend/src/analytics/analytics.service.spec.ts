@@ -78,7 +78,10 @@ describe('AnalyticsService', () => {
       pageViewModel.create.mockResolvedValue({});
       await service.track('/test', '8.8.8.8', 'UA');
       expect(pageViewModel.create).toHaveBeenCalledWith(
-        expect.objectContaining({ lat: expect.any(Number), lng: expect.any(Number) }),
+        expect.objectContaining({
+          lat: expect.any(Number),
+          lng: expect.any(Number),
+        }),
       );
     });
 
@@ -130,7 +133,13 @@ describe('AnalyticsService', () => {
   describe('getStats', () => {
     function mockStatsAggregates(
       countryCounts: { country: string; count: number }[],
-      cityCounts: { city: string; country: string; lat: number; lng: number; count: number }[] = [],
+      cityCounts: {
+        city: string;
+        country: string;
+        lat: number;
+        lng: number;
+        count: number;
+      }[] = [],
     ) {
       pageViewModel.countDocuments.mockReturnValue(Promise.resolve(0));
       pageViewModel.distinct.mockResolvedValue([]);
@@ -179,7 +188,13 @@ describe('AnalyticsService', () => {
 
     it('debe incluir cityCounts con lat/lng agregado por ciudad', async () => {
       const cityData = [
-        { city: 'Buenos Aires', country: 'AR', lat: -34.6, lng: -58.4, count: 5 },
+        {
+          city: 'Buenos Aires',
+          country: 'AR',
+          lat: -34.6,
+          lng: -58.4,
+          count: 5,
+        },
         { city: 'Santiago', country: 'CL', lat: -33.4, lng: -70.6, count: 3 },
       ];
       mockStatsAggregates([], cityData);
@@ -243,7 +258,13 @@ describe('AnalyticsService', () => {
       pageViewModel.aggregate.mockReturnValue({
         exec: () =>
           Promise.resolve([
-            { _id: 'sess-1', paths: ['/a', '/b'], firstSeen, lastSeen, pageCount: 2 },
+            {
+              _id: 'sess-1',
+              paths: ['/a', '/b'],
+              firstSeen,
+              lastSeen,
+              pageCount: 2,
+            },
           ]),
       });
 

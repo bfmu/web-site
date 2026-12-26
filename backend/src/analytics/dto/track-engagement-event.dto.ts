@@ -1,4 +1,12 @@
-import { IsIn, IsNumber, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  IsIn,
+  IsNumber,
+  IsOptional,
+  IsString,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { EngagementEventType } from '../schemas/engagement-event.schema';
 
 export class TrackEngagementEventDto {

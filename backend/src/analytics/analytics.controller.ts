@@ -68,10 +68,7 @@ export class AnalyticsController {
   @ApiBody({ type: TrackEngagementEventDto })
   @ApiResponse({ status: 201, description: 'Evento registrado' })
   @ApiResponse({ status: 429, description: 'Demasiadas requests' })
-  async trackEvent(
-    @Body() dto: TrackEngagementEventDto,
-    @Req() req: Request,
-  ) {
+  async trackEvent(@Body() dto: TrackEngagementEventDto, @Req() req: Request) {
     const userAgent = req.get('User-Agent');
 
     if (isBot(userAgent) || isAdminSession(req)) {

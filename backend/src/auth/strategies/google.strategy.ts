@@ -25,9 +25,7 @@ export class GoogleStrategy
 
   async onModuleInit() {
     await this.initialize();
-    this.dynamicPassport.onOAuthConfigChange('google', () =>
-      this.initialize(),
-    );
+    this.dynamicPassport.onOAuthConfigChange('google', () => this.initialize());
   }
 
   async initialize() {
