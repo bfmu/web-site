@@ -1,27 +1,27 @@
 <script lang="ts">
-  import Icon from '@iconify/svelte';
-  import { url } from '../../utils/url-utils';
-  import type { NavBarLink } from '../../types/config';
+import Icon from '@iconify/svelte'
+import type { NavBarLink } from '../../types/config'
+import { url } from '../../utils/url-utils'
 
-  export let links: NavBarLink[] = [];
-  let expanded: Set<string> = new Set();
+export let links: NavBarLink[] = []
+let expanded: Set<string> = new Set()
 
-  function toggle(id: string) {
-    expanded = new Set(expanded);
-    if (expanded.has(id)) {
-      expanded.delete(id);
-    } else {
-      expanded.add(id);
-    }
+function toggle(id: string) {
+  expanded = new Set(expanded)
+  if (expanded.has(id)) {
+    expanded.delete(id)
+  } else {
+    expanded.add(id)
   }
+}
 
-  function linkHref(link: NavBarLink): string {
-    return link.external ? link.url : url(link.url || '#');
-  }
+function linkHref(link: NavBarLink): string {
+  return link.external ? link.url : url(link.url || '#')
+}
 
-  function linkId(link: NavBarLink, idx: number): string {
-    return `nav-${idx}-${link.name}-${link.url}`;
-  }
+function linkId(link: NavBarLink, idx: number): string {
+  return `nav-${idx}-${link.name}-${link.url}`
+}
 </script>
 
 <div

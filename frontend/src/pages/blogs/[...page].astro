@@ -6,12 +6,11 @@ import { PAGE_SIZE } from '../../constants/constants'
 import MainGridLayout from '../../layouts/MainGridLayout.astro'
 import { fetchPosts } from '../../utils/api-blog'
 
-
 // Obtener número de página desde la URL dinámica [...page]
 const pageParam = Astro.params.page
-const pageNum = Number(Array.isArray(pageParam) ? pageParam[0] : (pageParam ?? 1)) || 1
+const pageNum =
+  Number(Array.isArray(pageParam) ? pageParam[0] : (pageParam ?? 1)) || 1
 const res = await fetchPosts({ page: pageNum, limit: PAGE_SIZE, draft: false })
-
 
 // Adaptar la respuesta
 const pagination = res.pagination
@@ -26,8 +25,14 @@ const pageData = {
 // Adaptar para el componente de paginación (espera un objeto tipo Astro Page)
 const lastPage = pagination.pages
 const currentPage = pagination.page
-const prevUrl = currentPage > 1 ? (currentPage - 1 === 1 ? '/blogs/' : `/blogs/${currentPage - 1}/`) : undefined
-const nextUrl = currentPage < lastPage ? `/blogs/${currentPage + 1}/` : undefined
+const prevUrl =
+  currentPage > 1
+    ? currentPage - 1 === 1
+      ? '/blogs/'
+      : `/blogs/${currentPage - 1}/`
+    : undefined
+const nextUrl =
+  currentPage < lastPage ? `/blogs/${currentPage + 1}/` : undefined
 
 const pageForPagination = {
   currentPage,

@@ -13,7 +13,8 @@
 }
 
 [data-sonner-toast] {
-  transition: transform 300ms ease, opacity 300ms ease, height 300ms ease, box-shadow 200ms ease;
+  transition: transform 300ms ease, opacity 300ms ease, height 300ms ease,
+    box-shadow 200ms ease;
 }
 
 /* Persistent player - cursor grab en handle de arrastre (sobrescribe estilos del layout) */
@@ -26,8 +27,13 @@
 
 /* Persistent player - icono minimizado (barras de música) */
 @keyframes player-bar-bounce {
-  0%, 100% { height: 4px; }
-  50% { height: 16px; }
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 16px;
+  }
 }
 .player-bar {
   display: inline-block;
@@ -347,4 +353,3 @@
 .bn-toolbar {
   z-index: 100 !important;
 }
-

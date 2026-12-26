@@ -10,27 +10,25 @@ import { licenseConfig } from 'src/config'
 import PostMetadata from '../../components/PostMeta.astro'
 import ImageWrapper from '../../components/misc/ImageWrapper.astro'
 import { profileConfig, siteConfig } from '../../config'
-import { formatDateToYYYYMMDD } from '../../utils/date-utils'
 import { fetchPostBySlug } from '../../utils/api-blog'
+import { formatDateToYYYYMMDD } from '../../utils/date-utils'
 
-
-const { slug } = Astro.params;
-const slugArr = Array.isArray(slug) ? slug : [slug];
+const { slug } = Astro.params
+const slugArr = Array.isArray(slug) ? slug : [slug]
 
 // Si la URL tiene más de un segmento (/posts/a/b/), retornar 404
 if (slugArr.length !== 1) {
-  return new Response(undefined, { status: 404 });
+  return new Response(undefined, { status: 404 })
 }
 
-const slugStr = slugArr[0];
+const slugStr = slugArr[0]
 
-let entry: any = null;
+let entry: any = null
 try {
-  entry = await fetchPostBySlug(slugStr);
+  entry = await fetchPostBySlug(slugStr)
 } catch {
-  return new Response(undefined, { status: 404 });
+  return new Response(undefined, { status: 404 })
 }
-
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -44,7 +42,9 @@ const jsonLd = {
     url: Astro.site,
   },
   datePublished: formatDateToYYYYMMDD(entry.published),
-  inLanguage: (entry.language ? entry.language.replace('_', '-') : siteConfig.lang.replace('_', '-')),
+  inLanguage: entry.language
+    ? entry.language.replace('_', '-')
+    : siteConfig.lang.replace('_', '-'),
   // TODO include cover image here
 }
 ---

@@ -1,13 +1,13 @@
 ---
-import AdminLayout from '@components/admin/AdminLayout.astro';
+import AdminLayout from '@components/admin/AdminLayout.astro'
 
 interface ServiceStatus {
-  name: string;
-  type: 'oauth' | 'integration';
-  description: string;
-  icon: string;
-  configUrl: string;
-  enabled?: boolean;
+  name: string
+  type: 'oauth' | 'integration'
+  description: string
+  icon: string
+  configUrl: string
+  enabled?: boolean
 }
 
 const services: ServiceStatus[] = [
@@ -32,7 +32,7 @@ const services: ServiceStatus[] = [
     icon: '🎵',
     configUrl: '/admin/services/integrations',
   },
-];
+]
 ---
 
 <AdminLayout title="Configuración de Servicios">

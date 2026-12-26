@@ -1,39 +1,43 @@
 ---
-import { getPostUrlBySlug } from '@utils/url-utils';
-import { fetchRecentPosts } from '@utils/api-blog';
-import { getOptimizedImageUrl } from '@/lib/image-utils';
+import { getOptimizedImageUrl } from '@/lib/image-utils'
+import { fetchRecentPosts } from '@utils/api-blog'
+import { getPostUrlBySlug } from '@utils/url-utils'
 
 interface Props {
-  config?: Record<string, unknown>;
+  config?: Record<string, unknown>
 }
 
-const { config = {} } = Astro.props;
+const { config = {} } = Astro.props
 
 // title/subtitle de config los muestra el ChapterHeader (HomeSection)
-const limit   = typeof config.limit === 'number' ? config.limit : 4;
-const ctaText = (config.ctaText as string) ?? 'Ver todos los artículos';
-const ctaHref = (config.ctaHref as string) ?? '/blogs/';
+const limit = typeof config.limit === 'number' ? config.limit : 4
+const ctaText = (config.ctaText as string) ?? 'Ver todos los artículos'
+const ctaHref = (config.ctaHref as string) ?? '/blogs/'
 
 let posts: Array<{
-  slug: string;
-  title: string;
-  description?: string;
-  image?: string;
-  published: string;
-  readingTime?: number;
-  tags?: string[];
-}> = [];
+  slug: string
+  title: string
+  description?: string
+  image?: string
+  published: string
+  readingTime?: number
+  tags?: string[]
+}> = []
 
 try {
-  posts = await fetchRecentPosts(limit);
+  posts = await fetchRecentPosts(limit)
 } catch (e) {
-  console.error('[UltimosPosts]', e);
+  console.error('[UltimosPosts]', e)
 }
 
-const now = Date.now();
-function isNew(published: string) { return now - new Date(published).getTime() <= 7 * 86400_000; }
+const now = Date.now()
+function isNew(published: string) {
+  return now - new Date(published).getTime() <= 7 * 86400_000
+}
 
-function pad(n: number) { return String(n).padStart(2, '0'); }
+function pad(n: number) {
+  return String(n).padStart(2, '0')
+}
 ---
 
 <section class="articles">

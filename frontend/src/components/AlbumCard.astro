@@ -4,44 +4,47 @@ import { url } from '../utils/url-utils'
 
 interface Props {
   album: {
-    _id: string;
-    slug: string;
-    title: string;
-    description?: string;
-    coverImage?: string;
-    images?: any[];
-    viewCount?: number;
-    publishedAt?: string;
-  };
-  index?: number;
+    _id: string
+    slug: string
+    title: string
+    description?: string
+    coverImage?: string
+    images?: any[]
+    viewCount?: number
+    publishedAt?: string
+  }
+  index?: number
 }
 
-const { album, index = 0 } = Astro.props;
+const { album, index = 0 } = Astro.props
 
 const imageObjs = (Array.isArray(album.images) ? album.images : []).filter(
   (img: any) => img && typeof img === 'object' && img.url,
-);
+)
 
-const imageCount = imageObjs.length;
+const imageCount = imageObjs.length
 
-const coverObj = imageObjs.find((img: any) => img.url === album.coverImage) ?? imageObjs[0] ?? null;
-const coverRaw = album.coverImage || (coverObj?.url ?? null);
-const coverOrientation = coverObj?.orientation ?? 0;
+const coverObj =
+  imageObjs.find((img: any) => img.url === album.coverImage) ??
+  imageObjs[0] ??
+  null
+const coverRaw = album.coverImage || (coverObj?.url ?? null)
+const coverOrientation = coverObj?.orientation ?? 0
 
 function thumbUrl(src: string | undefined, w: number, version?: number) {
-  if (!src) return '/default-avatar.svg';
-  return getOptimizedImageUrl(src, w, 85, version ?? 0);
+  if (!src) return '/default-avatar.svg'
+  return getOptimizedImageUrl(src, w, 85, version ?? 0)
 }
 
-const coverUrl = thumbUrl(coverRaw ?? undefined, 800, coverOrientation);
-const albumUrl = url(`/gallery/${album.slug}`);
+const coverUrl = thumbUrl(coverRaw ?? undefined, 800, coverOrientation)
+const albumUrl = url(`/gallery/${album.slug}`)
 
 const dateLabel = album.publishedAt
   ? new Date(album.publishedAt).toLocaleDateString('es-ES', {
       year: 'numeric',
       month: 'short',
     })
-  : null;
+  : null
 ---
 
 <a href={albumUrl} class="album-card group" aria-label={album.title}>

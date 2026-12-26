@@ -1,17 +1,17 @@
-import { getBackendFetchApiUrl } from './env';
+import { getBackendFetchApiUrl } from './env'
 
 export interface HomepageSection {
-  id: string;
-  enabled: boolean;
-  order: number;
-  config: Record<string, unknown>;
+  id: string
+  enabled: boolean
+  order: number
+  config: Record<string, unknown>
 }
 
 export interface HomepageConfigResponse {
-  sections: HomepageSection[];
+  sections: HomepageSection[]
 }
 
-const HOMEPAGE_CONFIG_URL = `${getBackendFetchApiUrl()}/homepage`;
+const HOMEPAGE_CONFIG_URL = `${getBackendFetchApiUrl()}/homepage`
 
 /**
  * Obtiene la configuración de la página de inicio desde la API.
@@ -19,10 +19,10 @@ const HOMEPAGE_CONFIG_URL = `${getBackendFetchApiUrl()}/homepage`;
  */
 export async function fetchHomepageConfig(): Promise<HomepageConfigResponse | null> {
   try {
-    const res = await fetch(HOMEPAGE_CONFIG_URL);
-    if (!res.ok) return null;
-    return await res.json();
+    const res = await fetch(HOMEPAGE_CONFIG_URL)
+    if (!res.ok) return null
+    return await res.json()
   } catch {
-    return null;
+    return null
   }
 }

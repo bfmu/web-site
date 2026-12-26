@@ -8,13 +8,13 @@
  * o hace un full page navigation como fallback.
  */
 export function navigateTo(url: string): void {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined') return
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const swup = (window as any).swup;
+  const swup = (window as any).swup
   if (swup?.navigate) {
-    swup.navigate(url);
+    swup.navigate(url)
   } else {
-    window.location.href = url;
+    window.location.href = url
   }
 }
