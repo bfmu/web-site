@@ -1,31 +1,66 @@
 ---
 interface Props {
-  config?: Record<string, unknown>;
+  config?: Record<string, unknown>
 }
 
-const { config = {} } = Astro.props;
+const { config = {} } = Astro.props
 
 const defaultItems = [
-  { titulo: 'Música que me inspira', descripcion: 'Canciones y playlists que forman parte de mi día a día.', enlace: '/music/' },
-  { titulo: 'Exploraciones artísticas', descripcion: 'Fotografía y momentos que inspiran.', enlace: '/gallery/' },
-  { titulo: 'Resúmenes y opiniones', descripcion: 'Libros que leo y reflexiones sobre ellos.', enlace: '/blogs/' },
-  { titulo: 'Guías y artículos', descripcion: 'Soluciones y optimización de procesos.', enlace: '/archive/' },
-  { titulo: 'Libros', descripcion: 'Los libros que estoy leyendo y mis notas sobre ellos.', enlace: '/books/' },
-  { titulo: 'Portafolio', descripcion: 'Proyectos destacados de desarrollo de software.', enlace: 'https://portafolio.bfmu.dev' },
-];
+  {
+    titulo: 'Música que me inspira',
+    descripcion: 'Canciones y playlists que forman parte de mi día a día.',
+    enlace: '/music/',
+  },
+  {
+    titulo: 'Exploraciones artísticas',
+    descripcion: 'Fotografía y momentos que inspiran.',
+    enlace: '/gallery/',
+  },
+  {
+    titulo: 'Resúmenes y opiniones',
+    descripcion: 'Libros que leo y reflexiones sobre ellos.',
+    enlace: '/blogs/',
+  },
+  {
+    titulo: 'Guías y artículos',
+    descripcion: 'Soluciones y optimización de procesos.',
+    enlace: '/archive/',
+  },
+  {
+    titulo: 'Libros',
+    descripcion: 'Los libros que estoy leyendo y mis notas sobre ellos.',
+    enlace: '/books/',
+  },
+  {
+    titulo: 'Portafolio',
+    descripcion: 'Proyectos destacados de desarrollo de software.',
+    enlace: 'https://portafolio.bfmu.dev',
+  },
+]
 
 const rawItems =
   Array.isArray(config.items) && config.items.length > 0
-    ? (config.items as Array<{ titulo: string; descripcion: string; enlace: string }>)
-    : defaultItems;
+    ? (config.items as Array<{
+        titulo: string
+        descripcion: string
+        enlace: string
+      }>)
+    : defaultItems
 
 // El CMS puede traer emojis heredados en los títulos — el índice editorial es tipográfico
 function cleanTitle(t: string): string {
   // Pictogramas + variation selector (FE0F) + zero-width joiner (200D)
-  return t.replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/gu, '').trim() || t;
+  return (
+    t
+      .replace(/^(?:\p{Extended_Pictographic}|\uFE0F|\u200D|\s)+/gu, '')
+      .trim() || t
+  )
 }
 
-const items = rawItems.map((item) => ({ ...item, titulo: cleanTitle(item.titulo) }));
+const items = rawItems.map(item => ({
+  ...item,
+  titulo: cleanTitle(item.titulo),
+}))
 ---
 
 <nav class="index-list" aria-label="Secciones del sitio">

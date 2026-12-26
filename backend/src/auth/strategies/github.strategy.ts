@@ -25,9 +25,7 @@ export class GithubStrategy
 
   async onModuleInit() {
     await this.initialize();
-    this.dynamicPassport.onOAuthConfigChange('github', () =>
-      this.initialize(),
-    );
+    this.dynamicPassport.onOAuthConfigChange('github', () => this.initialize());
   }
 
   async initialize() {

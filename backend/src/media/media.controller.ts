@@ -118,9 +118,7 @@ export class MediaController {
           resolve({});
           return;
         }
-        const videoStream = data.streams?.find(
-          (s) => s.codec_type === 'video',
-        );
+        const videoStream = data.streams?.find((s) => s.codec_type === 'video');
         resolve({ width: videoStream?.width, height: videoStream?.height });
       });
     });
@@ -161,7 +159,9 @@ export class MediaController {
       await this.generateVideoThumbnail(filePath, imagesDir, thumbFileName);
       thumbnailPath = `/uploads/images/${thumbFileName}`;
     } catch (err) {
-      this.logger.warn(`Failed to generate thumbnail for video ${filePath}: ${err}`);
+      this.logger.warn(
+        `Failed to generate thumbnail for video ${filePath}: ${err}`,
+      );
     }
 
     await this.mediaService.updateProcessingResult(mediaId, {

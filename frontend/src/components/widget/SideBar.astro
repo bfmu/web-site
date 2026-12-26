@@ -1,18 +1,18 @@
 ---
-import Profile from './Profile.astro'
-import Tag from './Tags.astro'
-import Categories from './Categories.astro'
-import ArchiveLink from './ArchiveLink.astro'
 import type { MarkdownHeading } from 'astro'
+import ArchiveLink from './ArchiveLink.astro'
+import Categories from './Categories.astro'
+import Profile from './Profile.astro'
 import TOC from './TOC.astro'
+import Tag from './Tags.astro'
 
 interface Props {
-    class? : string
-    headings? : MarkdownHeading[]
-    showProfile?: boolean
-    showCategories?: boolean
-    showTags?: boolean
-    showArchiveLink?: boolean
+  class?: string
+  headings?: MarkdownHeading[]
+  showProfile?: boolean
+  showCategories?: boolean
+  showTags?: boolean
+  showArchiveLink?: boolean
 }
 
 const className = Astro.props.class
@@ -21,7 +21,6 @@ const showProfile = Astro.props.showProfile ?? true
 const showCategories = Astro.props.showCategories ?? true
 const showTags = Astro.props.showTags ?? true
 const showArchiveLink = Astro.props.showArchiveLink ?? false
-
 ---
 <div id="sidebar" class:list={[className, "w-full"]}>
     {showProfile && (

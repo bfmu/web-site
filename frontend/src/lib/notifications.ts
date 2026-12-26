@@ -1,17 +1,17 @@
-import { toast } from 'sonner';
+import { toast } from 'sonner'
 
 export function showSuccess(message: string): void {
-  toast.success(message);
+  toast.success(message)
 }
 
 export function showError(message: string): void {
-  toast.error(message);
+  toast.error(message)
 }
 
 export function showWarning(message: string): void {
-  toast.warning(message);
+  toast.warning(message)
 }
 
 export function showInfo(message: string): void {
-  toast.info(message);
+  toast.info(message)
 }

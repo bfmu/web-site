@@ -13,7 +13,7 @@ let triggers: Array<{ kill: () => void }> = []
  * triggers no quedan apuntando a nodos DOM que Swup ya reemplazó.
  */
 export function killScrollChoreography(): void {
-  triggers.forEach((t) => t.kill())
+  triggers.forEach(t => t.kill())
   triggers = []
 }
 
@@ -52,7 +52,7 @@ export async function initScrollChoreography(): Promise<void> {
   }
 
   // Efecto 2: la regla de cada capítulo se dibuja al entrar en viewport
-  rules.forEach((rule) => {
+  rules.forEach(rule => {
     gsap.set(rule, { scaleX: 0, transformOrigin: 'left center' })
     const tween = gsap.to(rule, {
       scaleX: 1,

@@ -1,15 +1,15 @@
 ---
 interface Props {
-  title: string;
-  value: string | number;
-  icon?: string;
+  title: string
+  value: string | number
+  icon?: string
   trend?: {
-    value: number;
-    isPositive: boolean;
-  };
+    value: number
+    isPositive: boolean
+  }
 }
 
-const { title, value, icon, trend } = Astro.props;
+const { title, value, icon, trend } = Astro.props
 ---
 
 <div class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">

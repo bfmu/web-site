@@ -1,6 +1,6 @@
 ---
-import MainGridLayout from '@layouts/MainGridLayout.astro'
 import PageHeader from '@components/misc/PageHeader.astro'
+import MainGridLayout from '@layouts/MainGridLayout.astro'
 import { fetchBooks } from '../../lib/api-books'
 import { getOptimizedImageUrl } from '../../lib/image-utils'
 
@@ -19,7 +19,10 @@ function stars(rating: number | undefined): string {
 
 function formatDate(dateStr: string | undefined): string {
   if (!dateStr) return ''
-  return new Date(dateStr).toLocaleDateString('es-AR', { year: 'numeric', month: 'long' })
+  return new Date(dateStr).toLocaleDateString('es-AR', {
+    year: 'numeric',
+    month: 'long',
+  })
 }
 ---
 

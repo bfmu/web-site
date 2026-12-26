@@ -2,23 +2,23 @@
  * Utilidades para URLs de imágenes optimizadas.
  * Usa el endpoint /api/media/serve del backend para servir imágenes redimensionadas y comprimidas.
  */
-import { getBackendApiUrl } from './env';
+import { getBackendApiUrl } from './env'
 
 /**
  * Extrae la ruta relativa de uploads desde una URL o path.
  */
 function extractUploadPath(src: string): string | null {
-  if (!src) return null;
-  if (src.startsWith('/uploads/')) return src;
+  if (!src) return null
+  if (src.startsWith('/uploads/')) return src
   if (src.startsWith('http')) {
     try {
-      const u = new URL(src);
-      if (u.pathname.startsWith('/uploads/')) return u.pathname;
+      const u = new URL(src)
+      if (u.pathname.startsWith('/uploads/')) return u.pathname
     } catch {
       // ignore
     }
   }
-  return null;
+  return null
 }
 
 /**
@@ -35,19 +35,19 @@ export function getOptimizedImageUrl(
   quality = 80,
   version?: string | number,
 ): string {
-  const path = extractUploadPath(src);
-  if (!path) return src;
+  const path = extractUploadPath(src)
+  if (!path) return src
 
-  const base = getBackendApiUrl().replace(/\/$/, '');
-  const params = new URLSearchParams();
-  params.set('path', path);
-  if (width && width > 0) params.set('w', String(width));
-  params.set('q', String(Math.min(100, Math.max(1, quality))));
+  const base = getBackendApiUrl().replace(/\/$/, '')
+  const params = new URLSearchParams()
+  params.set('path', path)
+  if (width && width > 0) params.set('w', String(width))
+  params.set('q', String(Math.min(100, Math.max(1, quality))))
   if (version !== undefined && version !== null && version !== '') {
-    params.set('v', String(version));
+    params.set('v', String(version))
   }
 
-  return `${base}/media/serve?${params.toString()}`;
+  return `${base}/media/serve?${params.toString()}`
 }
 
 /**
@@ -59,9 +59,9 @@ export function getOriginalImageUrl(
   src: string,
   version?: string | number,
 ): string {
-  const uploadPath = extractUploadPath(src);
-  if (!uploadPath) return src;
-  return getOptimizedImageUrl(src, undefined, 95, version);
+  const uploadPath = extractUploadPath(src)
+  if (!uploadPath) return src
+  return getOptimizedImageUrl(src, undefined, 95, version)
 }
 
 /**
@@ -73,20 +73,20 @@ export function getOptimizedImageSrcSet(
   quality = 80,
   version?: string | number,
 ): string {
-  const path = extractUploadPath(src);
-  if (!path) return '';
+  const path = extractUploadPath(src)
+  if (!path) return ''
 
-  const base = getBackendApiUrl().replace(/\/$/, '');
+  const base = getBackendApiUrl().replace(/\/$/, '')
   return widths
-    .map((w) => {
-      const params = new URLSearchParams();
-      params.set('path', path);
-      params.set('w', String(w));
-      params.set('q', String(quality));
+    .map(w => {
+      const params = new URLSearchParams()
+      params.set('path', path)
+      params.set('w', String(w))
+      params.set('q', String(quality))
       if (version !== undefined && version !== null && version !== '') {
-        params.set('v', String(version));
+        params.set('v', String(version))
       }
-      return `${base}/media/serve?${params.toString()} ${w}w`;
+      return `${base}/media/serve?${params.toString()} ${w}w`
     })
-    .join(', ');
+    .join(', ')
 }

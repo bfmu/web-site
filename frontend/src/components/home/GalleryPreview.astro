@@ -1,28 +1,30 @@
 ---
-import { getOptimizedImageUrl } from '@/lib/image-utils';
-import type { GalleryAlbum } from '@utils/api-blog';
-import { fetchPublicAlbums } from '@utils/api-blog';
+import { getOptimizedImageUrl } from '@/lib/image-utils'
+import type { GalleryAlbum } from '@utils/api-blog'
+import { fetchPublicAlbums } from '@utils/api-blog'
 
 interface Props {
-  config?: Record<string, unknown>;
+  config?: Record<string, unknown>
 }
 
-const { config = {} } = Astro.props;
+const { config = {} } = Astro.props
 
-const ctaText = (config.ctaText as string) ?? 'Ver galería completa';
-const ctaHref = (config.ctaHref as string) ?? '/gallery/';
+const ctaText = (config.ctaText as string) ?? 'Ver galería completa'
+const ctaHref = (config.ctaHref as string) ?? '/gallery/'
 
-const albumSlugsFilter = Array.isArray(config.albumSlugs) ? config.albumSlugs as string[] : [];
+const albumSlugsFilter = Array.isArray(config.albumSlugs)
+  ? (config.albumSlugs as string[])
+  : []
 
-let albums: GalleryAlbum[] = [];
+let albums: GalleryAlbum[] = []
 try {
-  const res = await fetchPublicAlbums();
-  albums = res?.albums ?? [];
+  const res = await fetchPublicAlbums()
+  albums = res?.albums ?? []
   if (albumSlugsFilter.length > 0) {
-    albums = albums.filter((a) => albumSlugsFilter.includes(a.slug));
+    albums = albums.filter(a => albumSlugsFilter.includes(a.slug))
   }
   // Solo álbumes con cover para evitar placeholders vacíos
-  albums = albums.filter((a) => a.coverImage).slice(0, 6);
+  albums = albums.filter(a => a.coverImage).slice(0, 6)
 } catch (_) {}
 ---
 
