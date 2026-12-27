@@ -8,6 +8,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
+import { createHash, randomUUID, timingSafeEqual } from 'crypto';
 import { User, UserDocument } from './schemas/user.schema';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
@@ -265,16 +266,23 @@ export class AuthService {
   }
 
   async refreshTokens(userId: string, refreshToken: string) {
-    const user = await this.userModel.findById(userId);
+    // Verificar firma y vencimiento antes de confiar en el contenido del token
+    let payload: { sub?: string };
+    try {
+      payload = await this.jwtService.verifyAsync(refreshToken);
+    } catch {
+      throw new UnauthorizedException('Token de acceso denegado');
+    }
+    if (!payload.sub || payload.sub !== userId) {
+      throw new UnauthorizedException('Token de acceso denegado');
+    }
+
+    const user = await this.userModel.findById(payload.sub);
     if (!user || !user.refreshToken) {
       throw new UnauthorizedException('Token de acceso denegado');
     }
 
-    const refreshTokenMatches = await bcrypt.compare(
-      refreshToken,
-      user.refreshToken,
-    );
-    if (!refreshTokenMatches) {
+    if (!this.matchesRefreshToken(refreshToken, user.refreshToken)) {
       throw new UnauthorizedException('Token de acceso denegado');
     }
 
@@ -458,17 +466,34 @@ export class AuthService {
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, { expiresIn: '15m' }),
-      this.jwtService.signAsync(payload, { expiresIn: '7d' }),
+      // jti: dos tokens emitidos en el mismo segundo no deben ser iguales
+      this.jwtService.signAsync(payload, {
+        expiresIn: '7d',
+        jwtid: randomUUID(),
+      }),
     ]);
 
     return { accessToken, refreshToken };
   }
 
   private async updateRefreshToken(userId: string, refreshToken: string) {
-    const hashedRefreshToken = await bcrypt.hash(refreshToken, 12);
     await this.userModel.findByIdAndUpdate(userId, {
-      refreshToken: hashedRefreshToken,
+      refreshToken: this.hashRefreshToken(refreshToken),
     });
+  }
+
+  // SHA-256 y no bcrypt: bcrypt solo considera los primeros 72 bytes, que en un
+  // JWT son iguales para todos los tokens del mismo usuario.
+  private hashRefreshToken(refreshToken: string): string {
+    return createHash('sha256').update(refreshToken).digest('hex');
+  }
+
+  private matchesRefreshToken(refreshToken: string, stored: string): boolean {
+    const expected = Buffer.from(stored);
+    const actual = Buffer.from(this.hashRefreshToken(refreshToken));
+    return (
+      expected.length === actual.length && timingSafeEqual(expected, actual)
+    );
   }
 
   private sanitizeUser(user: UserDocument): Partial<User> {

@@ -237,10 +237,36 @@ export async function logout(): Promise<void> {
   clearTokens();
 }
 
+/** El servidor rechazó la renovación: hay que volver a iniciar sesión */
+export class SessionExpiredError extends Error {}
+
+let refreshInFlight: Promise<AuthTokens> | null = null;
+
 /**
- * Refresh token
+ * Renovar tokens. Cada refresh token sirve una sola vez, así que las llamadas
+ * simultáneas comparten una única renovación, también entre pestañas.
+ * @param failedAccessToken access token que el servidor rechazó
  */
-export async function refreshToken(): Promise<AuthTokens> {
+export function refreshToken(failedAccessToken: string | null): Promise<AuthTokens> {
+  refreshInFlight ??= withRefreshLock(() => renewTokens(failedAccessToken)).finally(() => {
+    refreshInFlight = null;
+  });
+  return refreshInFlight;
+}
+
+async function withRefreshLock<T>(task: () => Promise<T>): Promise<T> {
+  // navigator.locks solo existe en contextos seguros (HTTPS o localhost)
+  return navigator.locks ? navigator.locks.request('auth-refresh', task) : task();
+}
+
+async function renewTokens(failedAccessToken: string | null): Promise<AuthTokens> {
+  // Otra petición u otra pestaña ya renovó mientras esperábamos
+  const currentAccessToken = getAccessToken();
+  const currentRefreshToken = getRefreshToken();
+  if (currentAccessToken && currentRefreshToken && currentAccessToken !== failedAccessToken) {
+    return { accessToken: currentAccessToken, refreshToken: currentRefreshToken };
+  }
+
   const refreshTokenValue = getRefreshToken();
   const user = getUser();
 
@@ -262,7 +288,7 @@ export async function refreshToken(): Promise<AuthTokens> {
 
   if (!response.ok) {
     clearTokens();
-    throw new Error('Error al renovar token');
+    throw new SessionExpiredError('Error al renovar token');
   }
 
   const tokens: AuthTokens = await response.json();
@@ -289,7 +315,7 @@ export async function getProfile(): Promise<User> {
     if (response.status === 401) {
       // Intentar refresh token
       try {
-        await refreshToken();
+        await refreshToken(token);
         // Reintentar con nuevo token
         const newToken = getAccessToken();
         if (!newToken) throw new Error('No se pudo renovar el token');

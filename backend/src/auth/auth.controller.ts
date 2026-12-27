@@ -9,7 +9,6 @@ import {
   Res,
   HttpCode,
   HttpStatus,
-  UnauthorizedException,
   UseInterceptors,
   UploadedFile,
   BadRequestException,
@@ -187,32 +186,6 @@ export class AuthController {
     @CurrentUser() currentUser: any,
   ) {
     return this.authService.promoteToAdmin(body.email, currentUser.email);
-  }
-
-  @Post('create-super-admin')
-  @ApiOperation({ summary: 'Crear super administrador con clave secreta' })
-  async createSuperAdmin(
-    @Body()
-    body: {
-      email: string;
-      password: string;
-      name: string;
-      secretKey: string;
-    },
-  ) {
-    // Clave secreta para crear el primer admin (configurable via .env)
-    const SUPER_ADMIN_SECRET =
-      process.env.SUPER_ADMIN_SECRET || 'mi_clave_super_secreta_2024';
-
-    if (body.secretKey !== SUPER_ADMIN_SECRET) {
-      throw new UnauthorizedException('Clave secreta incorrecta');
-    }
-
-    return this.authService.createAdmin({
-      email: body.email,
-      password: body.password,
-      name: body.name,
-    });
   }
 
   @Get('users')
