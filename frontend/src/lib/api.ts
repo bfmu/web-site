@@ -4,11 +4,12 @@
  */
 
 import {
+  SessionExpiredError,
   clearTokens,
   getAccessToken,
   getRefreshToken,
   getUser,
-  setTokens,
+  refreshToken,
 } from './auth'
 import { getBackendApiUrl } from './env'
 
@@ -73,8 +74,8 @@ export async function apiFetch(
   }
 
   // Agregar token si es necesario
+  const token = requireAuth ? getAccessToken() : null
   if (requireAuth) {
-    const token = getAccessToken()
     console.log(`[apiFetch] Token exists: ${!!token}`)
     if (token) {
       headers['Authorization'] = `Bearer ${token}`
@@ -92,42 +93,19 @@ export async function apiFetch(
   // Si es 401 y requiere auth, intentar refresh
   if (response.status === 401 && requireAuth && !skipRefresh) {
     try {
-      const refreshTokenValue = getRefreshToken()
-      const user = getUser()
+      if (getRefreshToken() && getUser()?._id) {
+        const tokens = await refreshToken(token)
 
-      if (refreshTokenValue && user?._id) {
-        // Intentar refresh
-        const apiBase = getApiBaseUrl()
-        const refreshResponse = await fetch(`${apiBase}/auth/refresh`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            refreshToken: refreshTokenValue,
-            userId: user._id,
-          }),
-        })
-
-        if (refreshResponse.ok) {
-          const tokens = await refreshResponse.json()
-          setTokens(tokens)
-
-          // Reintentar petición original con nuevo token
-          const retryHeaders: Record<string, string> = {
-            ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-            ...((fetchOptions.headers as Record<string, string>) || {}),
-            Authorization: `Bearer ${tokens.accessToken}`,
-          }
-          response = await fetch(url, {
-            ...fetchOptions,
-            headers: retryHeaders,
-          })
-        } else {
-          // Refresh falló, limpiar tokens
-          clearTokens()
-          throw new ApiException('Sesión expirada', 401)
+        // Reintentar petición original con nuevo token
+        const retryHeaders: Record<string, string> = {
+          ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+          ...((fetchOptions.headers as Record<string, string>) || {}),
+          Authorization: `Bearer ${tokens.accessToken}`,
         }
+        response = await fetch(url, {
+          ...fetchOptions,
+          headers: retryHeaders,
+        })
       } else {
         clearTokens()
         throw new ApiException('No autenticado', 401)
@@ -137,6 +115,9 @@ export async function apiFetch(
         throw error
       }
       clearTokens()
+      if (error instanceof SessionExpiredError) {
+        throw new ApiException('Sesión expirada', 401)
+      }
       throw new ApiException('Error al renovar sesión', 401)
     }
   }
