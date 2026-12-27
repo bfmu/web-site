@@ -1,16 +1,16 @@
-import type { ReactElement } from 'react';
-import { Toaster as SonnerToaster } from 'sonner';
+import type { ReactElement } from 'react'
+import { Toaster as SonnerToaster } from 'sonner'
 
 const toastClassBase =
-  'flex items-center gap-3 rounded-lg px-4 py-3 shadow-lg max-w-[400px] border-l-4';
+  'flex items-center gap-3 rounded-lg px-4 py-3 shadow-lg max-w-[400px] border-l-4'
 
 export function Toaster(): ReactElement {
   return (
     <SonnerToaster
-      position="bottom-right"
+      position='bottom-right'
       duration={3000}
       closeButton
-      theme="system"
+      theme='system'
       offset={{ bottom: 20, right: 20 }}
       mobileOffset={{ bottom: 20, right: 20 }}
       toastOptions={{
@@ -27,5 +27,5 @@ export function Toaster(): ReactElement {
         },
       }}
     />
-  );
+  )
 }

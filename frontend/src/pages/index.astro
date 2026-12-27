@@ -1,26 +1,34 @@
 ---
-import MainLayout from '@layouts/MainLayout.astro';
-import HomeSection from '@components/home/HomeSection.astro';
-import { fetchHomepageConfig } from '@/lib/api-homepage';
-import { DEFAULT_HOMEPAGE_SECTIONS } from '@components/home/componentRegistry';
+import { fetchHomepageConfig } from '@/lib/api-homepage'
+import HomeSection from '@components/home/HomeSection.astro'
+import { DEFAULT_HOMEPAGE_SECTIONS } from '@components/home/componentRegistry'
+import MainLayout from '@layouts/MainLayout.astro'
 
-let sections = DEFAULT_HOMEPAGE_SECTIONS;
+let sections = DEFAULT_HOMEPAGE_SECTIONS
 try {
-  const data = await fetchHomepageConfig();
+  const data = await fetchHomepageConfig()
   if (data?.sections?.length) {
-    sections = [...data.sections].filter((s) => s.enabled).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    sections = [...data.sections]
+      .filter(s => s.enabled)
+      .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
   }
 } catch (e) {
-  console.error('[index] Error loading homepage config:', e);
+  console.error('[index] Error loading homepage config:', e)
 }
 
 // Secciones que se presentan como capítulos editoriales (numerados)
-const CHAPTERED = new Set(['actividad-reciente', 'intro', 'secciones', 'gallery-preview', 'ultimos-posts']);
-let chapterCount = 0;
-const sectionsWithChapter = sections.map((section) => ({
+const CHAPTERED = new Set([
+  'actividad-reciente',
+  'intro',
+  'secciones',
+  'gallery-preview',
+  'ultimos-posts',
+])
+let chapterCount = 0
+const sectionsWithChapter = sections.map(section => ({
   section,
   chapter: CHAPTERED.has(section.id) ? ++chapterCount : 0,
-}));
+}))
 ---
 
 <MainLayout>

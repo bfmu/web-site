@@ -56,7 +56,8 @@ npm run start:prod
 # unit tests
 npm run test
 
-# e2e tests
+# e2e tests: requieren MongoDB en localhost:27017, o E2E_MONGODB_URI.
+# La base se borra en cada corrida; su nombre debe terminar en "_e2e".
 npm run test:e2e
 
 # coverage

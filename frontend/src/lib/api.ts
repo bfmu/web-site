@@ -3,25 +3,32 @@
  * Incluye refresh automático de tokens y manejo de errores
  */
 
-import { getAccessToken, getRefreshToken, clearTokens, getUser, refreshToken, SessionExpiredError } from './auth';
-import { getBackendApiUrl } from './env';
+import {
+  SessionExpiredError,
+  clearTokens,
+  getAccessToken,
+  getRefreshToken,
+  getUser,
+  refreshToken,
+} from './auth'
+import { getBackendApiUrl } from './env'
 
 export interface ApiError {
-  message: string;
-  status: number;
-  data?: any;
+  message: string
+  status: number
+  data?: any
 }
 
 function getApiBaseUrl(): string {
-  return getBackendApiUrl();
+  return getBackendApiUrl()
 }
 
 /**
  * Opciones para fetch con autenticación
  */
 export interface FetchOptions extends RequestInit {
-  requireAuth?: boolean;
-  skipRefresh?: boolean;
+  requireAuth?: boolean
+  skipRefresh?: boolean
 }
 
 /**
@@ -31,10 +38,10 @@ export class ApiException extends Error {
   constructor(
     message: string,
     public status: number,
-    public data?: any
+    public data?: any,
   ) {
-    super(message);
-    this.name = 'ApiException';
+    super(message)
+    this.name = 'ApiException'
   }
 }
 
@@ -43,101 +50,107 @@ export class ApiException extends Error {
  */
 export async function apiFetch(
   endpoint: string,
-  options: FetchOptions = {}
+  options: FetchOptions = {},
 ): Promise<Response> {
-  const { requireAuth = true, skipRefresh = false, ...fetchOptions } = options;
+  const { requireAuth = true, skipRefresh = false, ...fetchOptions } = options
 
   // Construir URL dinámicamente
-  const apiBase = getApiBaseUrl();
-  const url = endpoint.startsWith('http') 
-    ? endpoint 
-    : `${apiBase}/${endpoint.replace(/^\//, '')}`;
+  const apiBase = getApiBaseUrl()
+  const url = endpoint.startsWith('http')
+    ? endpoint
+    : `${apiBase}/${endpoint.replace(/^\//, '')}`
 
-  console.log(`[apiFetch] URL: ${url}, requireAuth: ${requireAuth}`);
+  console.log(`[apiFetch] URL: ${url}, requireAuth: ${requireAuth}`)
 
   // FormData necesita que el browser calcule su propio Content-Type con el
   // boundary del multipart — forzar 'application/json' rompería el upload.
-  const isFormData = typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData;
+  const isFormData =
+    typeof FormData !== 'undefined' && fetchOptions.body instanceof FormData
 
   // Headers por defecto
   const headers: Record<string, string> = {
     ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-    ...(fetchOptions.headers as Record<string, string> || {}),
-  };
+    ...((fetchOptions.headers as Record<string, string>) || {}),
+  }
 
   // Agregar token si es necesario
-  const token = requireAuth ? getAccessToken() : null;
+  const token = requireAuth ? getAccessToken() : null
   if (requireAuth) {
-    console.log(`[apiFetch] Token exists: ${!!token}`);
+    console.log(`[apiFetch] Token exists: ${!!token}`)
     if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+      headers['Authorization'] = `Bearer ${token}`
     }
   }
 
   // Realizar petición
-  console.log(`[apiFetch] Making request...`);
+  console.log(`[apiFetch] Making request...`)
   let response = await fetch(url, {
     ...fetchOptions,
     headers,
-  });
-  console.log(`[apiFetch] Response received: ${response.status}`);
+  })
+  console.log(`[apiFetch] Response received: ${response.status}`)
 
   // Si es 401 y requiere auth, intentar refresh
   if (response.status === 401 && requireAuth && !skipRefresh) {
     try {
       if (getRefreshToken() && getUser()?._id) {
-        const tokens = await refreshToken(token);
+        const tokens = await refreshToken(token)
 
         // Reintentar petición original con nuevo token
         const retryHeaders: Record<string, string> = {
           ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-          ...(fetchOptions.headers as Record<string, string> || {}),
-          'Authorization': `Bearer ${tokens.accessToken}`,
-        };
+          ...((fetchOptions.headers as Record<string, string>) || {}),
+          Authorization: `Bearer ${tokens.accessToken}`,
+        }
         response = await fetch(url, {
           ...fetchOptions,
           headers: retryHeaders,
-        });
+        })
       } else {
-        clearTokens();
-        throw new ApiException('No autenticado', 401);
+        clearTokens()
+        throw new ApiException('No autenticado', 401)
       }
     } catch (error) {
       if (error instanceof ApiException) {
-        throw error;
+        throw error
       }
-      clearTokens();
+      clearTokens()
       if (error instanceof SessionExpiredError) {
-        throw new ApiException('Sesión expirada', 401);
+        throw new ApiException('Sesión expirada', 401)
       }
-      throw new ApiException('Error al renovar sesión', 401);
+      throw new ApiException('Error al renovar sesión', 401)
     }
   }
 
-  return response;
+  return response
 }
 
 /**
  * GET request
  */
-export async function apiGet<T = any>(endpoint: string, options?: FetchOptions): Promise<T> {
-  console.log(`[apiGet] Fetching: ${endpoint}`);
-  const response = await apiFetch(endpoint, { ...options, method: 'GET' });
-  console.log(`[apiGet] Response status: ${response.status}`);
-  
+export async function apiGet<T = any>(
+  endpoint: string,
+  options?: FetchOptions,
+): Promise<T> {
+  console.log(`[apiGet] Fetching: ${endpoint}`)
+  const response = await apiFetch(endpoint, { ...options, method: 'GET' })
+  console.log(`[apiGet] Response status: ${response.status}`)
+
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Error en la petición' }));
-    console.error(`[apiGet] Error:`, error);
+    const error = await response
+      .json()
+      .catch(() => ({ message: 'Error en la petición' }))
+    console.error(`[apiGet] Error:`, error)
     throw new ApiException(
       error.message || `Error ${response.status}`,
       response.status,
-      error
-    );
+      error,
+    )
   }
 
-  const data = await response.json();
-  console.log(`[apiGet] Success:`, data);
-  return data;
+  const data = await response.json()
+  console.log(`[apiGet] Success:`, data)
+  return data
 }
 
 /**
@@ -146,29 +159,31 @@ export async function apiGet<T = any>(endpoint: string, options?: FetchOptions):
 export async function apiPost<T = any>(
   endpoint: string,
   data?: any,
-  options?: FetchOptions
+  options?: FetchOptions,
 ): Promise<T> {
   const response = await apiFetch(endpoint, {
     ...options,
     method: 'POST',
     body: data ? JSON.stringify(data) : undefined,
-  });
+  })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Error en la petición' }));
+    const error = await response
+      .json()
+      .catch(() => ({ message: 'Error en la petición' }))
     throw new ApiException(
       error.message || `Error ${response.status}`,
       response.status,
-      error
-    );
+      error,
+    )
   }
 
   // Si la respuesta está vacía (204), retornar void
   if (response.status === 204) {
-    return undefined as T;
+    return undefined as T
   }
 
-  return response.json();
+  return response.json()
 }
 
 /**
@@ -177,33 +192,35 @@ export async function apiPost<T = any>(
 export async function apiPut<T = any>(
   endpoint: string,
   data?: any,
-  options?: FetchOptions
+  options?: FetchOptions,
 ): Promise<T> {
-  console.log(`[apiPut] Endpoint: ${endpoint}`, data);
+  console.log(`[apiPut] Endpoint: ${endpoint}`, data)
   const response = await apiFetch(endpoint, {
     ...options,
     method: 'PUT',
     body: data ? JSON.stringify(data) : undefined,
-  });
+  })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Error en la petición' }));
-    console.error(`[apiPut] Error:`, error);
+    const error = await response
+      .json()
+      .catch(() => ({ message: 'Error en la petición' }))
+    console.error(`[apiPut] Error:`, error)
     throw new ApiException(
       error.message || `Error ${response.status}`,
       response.status,
-      error
-    );
+      error,
+    )
   }
 
   // Si la respuesta está vacía (204), retornar void
   if (response.status === 204) {
-    return undefined as T;
+    return undefined as T
   }
 
-  const result = await response.json();
-  console.log(`[apiPut] Success:`, result);
-  return result;
+  const result = await response.json()
+  console.log(`[apiPut] Success:`, result)
+  return result
 }
 
 /**
@@ -212,53 +229,60 @@ export async function apiPut<T = any>(
 export async function apiPatch<T = any>(
   endpoint: string,
   data?: any,
-  options?: FetchOptions
+  options?: FetchOptions,
 ): Promise<T> {
   const response = await apiFetch(endpoint, {
     ...options,
     method: 'PATCH',
     body: data ? JSON.stringify(data) : undefined,
-  });
+  })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Error en la petición' }));
+    const error = await response
+      .json()
+      .catch(() => ({ message: 'Error en la petición' }))
     throw new ApiException(
       error.message || `Error ${response.status}`,
       response.status,
-      error
-    );
+      error,
+    )
   }
 
   if (response.status === 204) {
-    return undefined as T;
+    return undefined as T
   }
 
-  return response.json();
+  return response.json()
 }
 
 /**
  * DELETE request
  */
-export async function apiDelete<T = any>(endpoint: string, options?: FetchOptions): Promise<T> {
+export async function apiDelete<T = any>(
+  endpoint: string,
+  options?: FetchOptions,
+): Promise<T> {
   const response = await apiFetch(endpoint, {
     ...options,
     method: 'DELETE',
-  });
+  })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Error en la petición' }));
+    const error = await response
+      .json()
+      .catch(() => ({ message: 'Error en la petición' }))
     throw new ApiException(
       error.message || `Error ${response.status}`,
       response.status,
-      error
-    );
+      error,
+    )
   }
 
   if (response.status === 204) {
-    return undefined as T;
+    return undefined as T
   }
 
-  return response.json();
+  return response.json()
 }
 
 /**
@@ -267,21 +291,21 @@ export async function apiDelete<T = any>(endpoint: string, options?: FetchOption
 export async function apiUpload(
   endpoint: string,
   file: File,
-  options?: FetchOptions
+  options?: FetchOptions,
 ): Promise<any> {
-  const formData = new FormData();
-  formData.append('file', file);
+  const formData = new FormData()
+  formData.append('file', file)
 
-  const apiBase = getApiBaseUrl();
+  const apiBase = getApiBaseUrl()
   const url = endpoint.startsWith('http')
     ? endpoint
-    : `${apiBase}/${endpoint.replace(/^\//, '')}`;
+    : `${apiBase}/${endpoint.replace(/^\//, '')}`
 
-  const token = getAccessToken();
-  const headers: Record<string, string> = {};
-  
+  const token = getAccessToken()
+  const headers: Record<string, string> = {}
+
   if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
+    headers['Authorization'] = `Bearer ${token}`
   }
 
   const response = await fetch(url, {
@@ -289,17 +313,18 @@ export async function apiUpload(
     method: 'POST',
     headers,
     body: formData,
-  });
+  })
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ message: 'Error al subir archivo' }));
+    const error = await response
+      .json()
+      .catch(() => ({ message: 'Error al subir archivo' }))
     throw new ApiException(
       error.message || `Error ${response.status}`,
       response.status,
-      error
-    );
+      error,
+    )
   }
 
-  return response.json();
+  return response.json()
 }
-

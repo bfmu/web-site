@@ -11,15 +11,15 @@ export const HOME_SECTION_IDS = [
   'gallery-preview',
   'ultimos-posts',
   'now-footer',
-] as const;
+] as const
 
-export type HomeSectionId = (typeof HOME_SECTION_IDS)[number];
+export type HomeSectionId = (typeof HOME_SECTION_IDS)[number]
 
 export interface HomepageSection {
-  id: string;
-  enabled: boolean;
-  order: number;
-  config: Record<string, unknown>;
+  id: string
+  enabled: boolean
+  order: number
+  config: Record<string, unknown>
 }
 
 /** Configuración por defecto cuando la API no está disponible */
@@ -70,11 +70,13 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSection[] = [
     order: 4,
     config: {
       title: 'Explora mi contenido',
-      subtitle: 'Descubre mis proyectos, ideas y pasiones a través de estas secciones.',
+      subtitle:
+        'Descubre mis proyectos, ideas y pasiones a través de estas secciones.',
       items: [
         {
           titulo: '🎧 Música que me inspira',
-          descripcion: 'Canciones y playlists que forman parte de mi día a día.',
+          descripcion:
+            'Canciones y playlists que forman parte de mi día a día.',
           enlace: '/music/',
           icono: 'music',
         },
@@ -143,4 +145,4 @@ export const DEFAULT_HOMEPAGE_SECTIONS: HomepageSection[] = [
       thisWeek: [] as string[],
     },
   },
-];
+]

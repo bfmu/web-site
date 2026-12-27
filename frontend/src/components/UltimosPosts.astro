@@ -1,9 +1,15 @@
 ---
-import { getPostUrlBySlug } from '@utils/url-utils'
 import { fetchRecentPosts } from '@utils/api-blog'
+import { getPostUrlBySlug } from '@utils/url-utils'
 import { getOptimizedImageUrl } from '../lib/image-utils'
 
-let ultimosPosts: Array<{ slug: string; title: string; description?: string; image?: string; published: string }> = []
+let ultimosPosts: Array<{
+  slug: string
+  title: string
+  description?: string
+  image?: string
+  published: string
+}> = []
 try {
   ultimosPosts = await fetchRecentPosts(3)
 } catch (e) {

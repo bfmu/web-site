@@ -1,63 +1,65 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { usePlayerStore } from '../music/playerStore';
+import type React from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { usePlayerStore } from '../music/playerStore'
 
 interface Track {
-  name: string;
-  artist: string;
-  album: string;
-  coverUrl: string | null;
-  spotifyUrl: string | null;
+  name: string
+  artist: string
+  album: string
+  coverUrl: string | null
+  spotifyUrl: string | null
 }
 
 interface NowPlayingData {
-  playing: boolean;
-  track: Track | null;
+  playing: boolean
+  track: Track | null
 }
 
 function getApiUrl(): string {
-  const base = (import.meta as any).env?.PUBLIC_BACKEND_URL || 'http://localhost:3000/';
-  return `${base.replace(/\/$/, '')}/api/spotify/now-playing`;
+  const base =
+    (import.meta as any).env?.PUBLIC_BACKEND_URL || 'http://localhost:3000/'
+  return `${base.replace(/\/$/, '')}/api/spotify/now-playing`
 }
 
 function extractTrackId(spotifyUrl: string): string | null {
-  return spotifyUrl.match(/\/track\/([A-Za-z0-9]+)/)?.[1] ?? null;
+  return spotifyUrl.match(/\/track\/([A-Za-z0-9]+)/)?.[1] ?? null
 }
 
 /* RAF-based bar visualizer — heights updated via refs (zero re-renders) */
 function VisualizerBars({ playing }: { playing: boolean }) {
-  const barRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const heightsRef = useRef<number[]>([0.25, 0.55, 0.85, 0.4, 0.7, 0.35]);
-  const rafRef = useRef<number>(0);
+  const barRefs = useRef<(HTMLSpanElement | null)[]>([])
+  const heightsRef = useRef<number[]>([0.25, 0.55, 0.85, 0.4, 0.7, 0.35])
+  const rafRef = useRef<number>(0)
 
-  const STATIC_H = [0.3, 0.6, 0.95, 0.5, 0.75, 0.4];
+  const STATIC_H = [0.3, 0.6, 0.95, 0.5, 0.75, 0.4]
 
   useEffect(() => {
     if (!playing) {
-      cancelAnimationFrame(rafRef.current);
+      cancelAnimationFrame(rafRef.current)
       barRefs.current.forEach((bar, i) => {
-        if (bar) bar.style.height = `${STATIC_H[i] * 20}px`;
-      });
-      return;
+        if (bar) bar.style.height = `${STATIC_H[i] * 20}px`
+      })
+      return
     }
 
     function animate() {
-      heightsRef.current = heightsRef.current.map((h) => {
-        const next = h + (Math.random() - 0.5) * 0.32;
-        return Math.max(0.12, Math.min(1, next));
-      });
+      heightsRef.current = heightsRef.current.map(h => {
+        const next = h + (Math.random() - 0.5) * 0.32
+        return Math.max(0.12, Math.min(1, next))
+      })
       barRefs.current.forEach((bar, i) => {
-        if (bar) bar.style.height = `${heightsRef.current[i] * 20}px`;
-      });
-      rafRef.current = requestAnimationFrame(animate);
+        if (bar) bar.style.height = `${heightsRef.current[i] * 20}px`
+      })
+      rafRef.current = requestAnimationFrame(animate)
     }
 
-    rafRef.current = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [playing]);
+    rafRef.current = requestAnimationFrame(animate)
+    return () => cancelAnimationFrame(rafRef.current)
+  }, [playing])
 
   return (
     <span
-      aria-hidden="true"
+      aria-hidden='true'
       style={{
         display: 'inline-flex',
         alignItems: 'flex-end',
@@ -66,10 +68,12 @@ function VisualizerBars({ playing }: { playing: boolean }) {
         flexShrink: 0,
       }}
     >
-      {[0, 1, 2, 3, 4, 5].map((i) => (
+      {[0, 1, 2, 3, 4, 5].map(i => (
         <span
           key={i}
-          ref={(el) => { barRefs.current[i] = el; }}
+          ref={el => {
+            barRefs.current[i] = el
+          }}
           style={{
             display: 'block',
             width: '3px',
@@ -82,36 +86,39 @@ function VisualizerBars({ playing }: { playing: boolean }) {
         />
       ))}
     </span>
-  );
+  )
 }
 
 export default function SpotifyChip(): React.ReactElement | null {
-  const [data, setData] = useState<NowPlayingData | null>(null);
+  const [data, setData] = useState<NowPlayingData | null>(null)
 
   useEffect(() => {
-    const url = getApiUrl();
-    let cancelled = false;
+    const url = getApiUrl()
+    let cancelled = false
 
     async function fetchData() {
       try {
-        const res = await fetch(url);
-        if (!res.ok) return;
-        const json: NowPlayingData = await res.json();
-        if (!cancelled) setData(json);
+        const res = await fetch(url)
+        if (!res.ok) return
+        const json: NowPlayingData = await res.json()
+        if (!cancelled) setData(json)
       } catch {}
     }
 
-    fetchData();
-    const id = setInterval(fetchData, 30_000);
-    return () => { cancelled = true; clearInterval(id); };
-  }, []);
+    fetchData()
+    const id = setInterval(fetchData, 30_000)
+    return () => {
+      cancelled = true
+      clearInterval(id)
+    }
+  }, [])
 
-  if (!data?.track) return null;
+  if (!data?.track) return null
 
-  const { track, playing } = data;
+  const { track, playing } = data
 
   const handleClick = () => {
-    const trackId = track.spotifyUrl ? extractTrackId(track.spotifyUrl) : null;
+    const trackId = track.spotifyUrl ? extractTrackId(track.spotifyUrl) : null
     if (trackId) {
       usePlayerStore.getState().playTrack(trackId, {
         id: trackId,
@@ -119,15 +126,15 @@ export default function SpotifyChip(): React.ReactElement | null {
         artist: track.artist,
         coverUrl: track.coverUrl ?? '',
         spotifyUrl: track.spotifyUrl ?? undefined,
-      });
+      })
     } else {
-      window.location.href = '/music/';
+      window.location.href = '/music/'
     }
-  };
+  }
 
   return (
     <button
-      type="button"
+      type='button'
       onClick={handleClick}
       style={{
         display: 'flex',
@@ -144,25 +151,31 @@ export default function SpotifyChip(): React.ReactElement | null {
         textAlign: 'left',
         fontFamily: 'inherit',
       }}
-      onMouseEnter={(e) => {
-        const el = e.currentTarget as HTMLElement;
-        el.style.borderColor = '#06b6d4';
-        el.style.transform = 'translateY(-2px)';
-        el.style.boxShadow = '0 4px 16px -4px rgba(6,182,212,0.3)';
+      onMouseEnter={e => {
+        const el = e.currentTarget as HTMLElement
+        el.style.borderColor = '#06b6d4'
+        el.style.transform = 'translateY(-2px)'
+        el.style.boxShadow = '0 4px 16px -4px rgba(6,182,212,0.3)'
       }}
-      onMouseLeave={(e) => {
-        const el = e.currentTarget as HTMLElement;
-        el.style.borderColor = '';
-        el.style.transform = '';
-        el.style.boxShadow = '';
+      onMouseLeave={e => {
+        const el = e.currentTarget as HTMLElement
+        el.style.borderColor = ''
+        el.style.transform = ''
+        el.style.boxShadow = ''
       }}
     >
       {/* Cover image */}
       {track.coverUrl ? (
         <img
           src={track.coverUrl}
-          alt=""
-          style={{ width: '2.25rem', height: '2.25rem', borderRadius: '0.4rem', objectFit: 'cover', flexShrink: 0 }}
+          alt=''
+          style={{
+            width: '2.25rem',
+            height: '2.25rem',
+            borderRadius: '0.4rem',
+            objectFit: 'cover',
+            flexShrink: 0,
+          }}
         />
       ) : (
         <span style={{ fontSize: '1.4rem', flexShrink: 0 }}>🎵</span>
@@ -229,5 +242,5 @@ export default function SpotifyChip(): React.ReactElement | null {
       {/* Visualizer */}
       <VisualizerBars playing={playing} />
     </button>
-  );
+  )
 }

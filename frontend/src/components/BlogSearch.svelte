@@ -1,9 +1,9 @@
 <script lang="ts">
-import { onMount } from 'svelte'
-import { getPostUrlBySlug } from '@utils/url-utils.ts'
-import { i18n } from '@i18n/translation'
 import I18nKey from '@i18n/i18nKey'
+import { i18n } from '@i18n/translation'
 import { fetchPosts } from '@utils/api-blog'
+import { getPostUrlBySlug } from '@utils/url-utils.ts'
+import { onMount } from 'svelte'
 
 // IDs únicos para este componente
 const searchId = `blog-search-${Math.random().toString(36).substr(2, 9)}`
@@ -13,7 +13,8 @@ const searchSwitchId = `${searchId}-switch`
 
 let keywordDesktop = ''
 let keywordMobile = ''
-let result: Array<{ url: string; meta: { title: string }; excerpt: string }> = []
+let result: Array<{ url: string; meta: { title: string }; excerpt: string }> =
+  []
 
 let search = async (keyword: string, isDesktop: boolean) => {
   let panel = document.getElementById(searchPanelId)

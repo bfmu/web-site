@@ -48,7 +48,11 @@ describe('AnalyticsController', () => {
 
   describe('POST /analytics/event', () => {
     it('debe delegar a trackEvent con el dto', async () => {
-      const dto = { eventType: 'click' as const, path: '/gallery', label: 'photo-1' };
+      const dto = {
+        eventType: 'click' as const,
+        path: '/gallery',
+        label: 'photo-1',
+      };
       const result = await controller.trackEvent(dto, createMockRequest());
 
       expect(service.trackEvent).toHaveBeenCalledWith(dto);

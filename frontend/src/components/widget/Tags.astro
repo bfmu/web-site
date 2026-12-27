@@ -1,11 +1,11 @@
 ---
 
-import WidgetLayout from './WidgetLayout.astro'
-import ButtonTag from '../control/ButtonTag.astro'
-import { fetchTags } from '../../utils/api-blog'
-import { i18n } from '../../i18n/translation'
 import I18nKey from '../../i18n/i18nKey'
+import { i18n } from '../../i18n/translation'
+import { fetchTags } from '../../utils/api-blog'
 import { url } from '../../utils/url-utils'
+import ButtonTag from '../control/ButtonTag.astro'
+import WidgetLayout from './WidgetLayout.astro'
 
 // Obtener todos los tags únicos desde la API
 const tags = await fetchTags()

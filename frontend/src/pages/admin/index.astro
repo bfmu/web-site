@@ -1,8 +1,12 @@
 ---
-import AdminLayout from '@components/admin/AdminLayout.astro';
-import StatsCard from '@components/admin/StatsCard.astro';
-import { getStats, getRecentPosts, getMostViewedPosts } from '../../lib/admin-api';
-import type { BlogPost } from '../../lib/admin-api';
+import AdminLayout from '@components/admin/AdminLayout.astro'
+import StatsCard from '@components/admin/StatsCard.astro'
+import {
+  getMostViewedPosts,
+  getRecentPosts,
+  getStats,
+} from '../../lib/admin-api'
+import type { BlogPost } from '../../lib/admin-api'
 
 // Inicializar valores por defecto
 let stats = {
@@ -12,30 +16,30 @@ let stats = {
   totalViews: 0,
   categoriesCount: 0,
   tagsCount: 0,
-};
-let recentPosts: BlogPost[] = [];
-let mostViewed: BlogPost[] = [];
+}
+let recentPosts: BlogPost[] = []
+let mostViewed: BlogPost[] = []
 
 // Cargar datos de forma segura, manejando errores individualmente
 try {
-  stats = await getStats();
+  stats = await getStats()
 } catch (error) {
-  console.error('Error loading stats:', error);
+  console.error('Error loading stats:', error)
   // stats ya tiene valores por defecto
 }
 
 try {
-  recentPosts = await getRecentPosts(5);
+  recentPosts = await getRecentPosts(5)
 } catch (error) {
-  console.error('Error loading recent posts:', error);
-  recentPosts = [];
+  console.error('Error loading recent posts:', error)
+  recentPosts = []
 }
 
 try {
-  mostViewed = await getMostViewedPosts(5);
+  mostViewed = await getMostViewedPosts(5)
 } catch (error) {
-  console.error('Error loading most viewed posts:', error);
-  mostViewed = [];
+  console.error('Error loading most viewed posts:', error)
+  mostViewed = []
 }
 ---
 
