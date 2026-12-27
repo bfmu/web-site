@@ -147,7 +147,10 @@ export class MediaService {
   async updateProcessingResult(
     id: string,
     patch: Partial<
-      Pick<Media, 'processingStatus' | 'processingError' | 'thumbnailPath' | 'size'>
+      Pick<
+        Media,
+        'processingStatus' | 'processingError' | 'thumbnailPath' | 'size'
+      >
     >,
   ): Promise<void> {
     await this.mediaModel.findByIdAndUpdate(id, patch).exec();

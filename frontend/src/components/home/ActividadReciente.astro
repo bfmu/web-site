@@ -1,36 +1,44 @@
 ---
-import { fetchRecentPosts } from '@utils/api-blog';
-import { fetchPublicAlbums } from '@utils/api-blog';
-import { fetchBooks } from '@/lib/api-books';
-import { getPostUrlBySlug } from '@utils/url-utils';
-import { getOptimizedImageUrl } from '@/lib/image-utils';
-import SpotifyChip from './SpotifyChip.tsx';
+import { fetchBooks } from '@/lib/api-books'
+import { getOptimizedImageUrl } from '@/lib/image-utils'
+import { fetchRecentPosts } from '@utils/api-blog'
+import { fetchPublicAlbums } from '@utils/api-blog'
+import { getPostUrlBySlug } from '@utils/url-utils'
+import SpotifyChip from './SpotifyChip.tsx'
 
-let lastPost: { slug: string; title: string; image?: string } | null = null;
-let lastBook: { title: string; author: string; cover?: string; postSlug?: string; _id: string } | null = null;
-let lastAlbum: { slug: string; title: string; coverImage?: string } | null = null;
+let lastPost: { slug: string; title: string; image?: string } | null = null
+let lastBook: {
+  title: string
+  author: string
+  cover?: string
+  postSlug?: string
+  _id: string
+} | null = null
+let lastAlbum: { slug: string; title: string; coverImage?: string } | null =
+  null
 
 try {
   const [posts, booksRaw, albumsRes] = await Promise.allSettled([
     fetchRecentPosts(1),
     fetchBooks(),
     fetchPublicAlbums(),
-  ]);
+  ])
 
-  if (posts.status === 'fulfilled' && posts.value?.length > 0) lastPost = posts.value[0];
+  if (posts.status === 'fulfilled' && posts.value?.length > 0)
+    lastPost = posts.value[0]
 
   if (booksRaw.status === 'fulfilled' && booksRaw.value?.length > 0) {
     const sorted = [...booksRaw.value].sort((a, b) => {
-      const dateA = a.readAt ?? a.createdAt;
-      const dateB = b.readAt ?? b.createdAt;
-      return new Date(dateB).getTime() - new Date(dateA).getTime();
-    });
-    lastBook = sorted[0];
+      const dateA = a.readAt ?? a.createdAt
+      const dateB = b.readAt ?? b.createdAt
+      return new Date(dateB).getTime() - new Date(dateA).getTime()
+    })
+    lastBook = sorted[0]
   }
 
   if (albumsRes.status === 'fulfilled') {
-    const albums = albumsRes.value?.albums ?? [];
-    if (albums.length > 0) lastAlbum = albums[0];
+    const albums = albumsRes.value?.albums ?? []
+    if (albums.length > 0) lastAlbum = albums[0]
   }
 } catch (_) {}
 ---

@@ -1,5 +1,4 @@
 ---
-import type { HomepageSection } from './componentRegistry'
 import ActividadReciente from './ActividadReciente.astro'
 import ChapterHeader from './ChapterHeader.astro'
 import GalleryPreview from './GalleryPreview.astro'
@@ -9,6 +8,7 @@ import NowFooter from './NowFooter.astro'
 import ScrollReveal from './ScrollReveal.astro'
 import SeccionesGrid from './SeccionesGrid.astro'
 import UltimosPosts from './UltimosPosts.astro'
+import type { HomepageSection } from './componentRegistry'
 
 interface Props {
   section: HomepageSection
@@ -30,11 +30,17 @@ function chapterMeta(): { label: string; sub?: string } | null {
     case 'intro':
       return { label: 'Sobre mí' }
     case 'secciones':
-      return { label: (cfg.title as string) ?? 'Explora', sub: (cfg.subtitle as string) || undefined }
+      return {
+        label: (cfg.title as string) ?? 'Explora',
+        sub: (cfg.subtitle as string) || undefined,
+      }
     case 'gallery-preview':
       return { label: (cfg.title as string) ?? 'Fotografía', sub: 'fotografía' }
     case 'ultimos-posts':
-      return { label: (cfg.title as string) ?? 'Escritura', sub: (cfg.subtitle as string) || undefined }
+      return {
+        label: (cfg.title as string) ?? 'Escritura',
+        sub: (cfg.subtitle as string) || undefined,
+      }
     default:
       return null
   }

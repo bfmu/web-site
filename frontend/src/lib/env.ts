@@ -17,7 +17,7 @@ function getBackendUrlEnv(): string {
     import.meta.env.BACKEND_URL ||
     import.meta.env.PUBLIC_API_URL || // Compatibilidad con configuración anterior
     'http://localhost:3000/'
-  );
+  )
 }
 
 /**
@@ -26,8 +26,8 @@ function getBackendUrlEnv(): string {
  * no puede resolver la dirección interna de Docker.
  */
 export function getBackendUrl(): string {
-  const url = getBackendUrlEnv();
-  return url.endsWith('/') ? url : `${url}/`;
+  const url = getBackendUrlEnv()
+  return url.endsWith('/') ? url : `${url}/`
 }
 
 /**
@@ -41,16 +41,16 @@ export function getBackendFetchApiUrl(): string {
   const ssrUrl =
     typeof window === 'undefined'
       ? process.env.PUBLIC_BACKEND_URL_SSR || process.env.BACKEND_URL_SSR
-      : undefined;
-  return ssrUrl ? `${ssrUrl.replace(/\/$/, '')}/api` : getBackendApiUrl();
+      : undefined
+  return ssrUrl ? `${ssrUrl.replace(/\/$/, '')}/api` : getBackendApiUrl()
 }
 
 /**
  * Obtiene la URL base de la API (backend + /api)
  */
 export function getBackendApiUrl(): string {
-  const base = getBackendUrl();
-  return `${base.replace(/\/$/, '')}/api`;
+  const base = getBackendUrl()
+  return `${base.replace(/\/$/, '')}/api`
 }
 
 /**
@@ -58,19 +58,19 @@ export function getBackendApiUrl(): string {
  * Si recibe una URL absoluta que apunta a nuestros uploads, extrae el path y rebuild con el dominio actual.
  */
 export function getBackendResourceUrl(path: string): string {
-  if (!path) return path;
+  if (!path) return path
   if (path.startsWith('http')) {
     try {
-      const u = new URL(path);
-      if (u.pathname.startsWith('/uploads/')) path = u.pathname;
-      else return path;
+      const u = new URL(path)
+      if (u.pathname.startsWith('/uploads/')) path = u.pathname
+      else return path
     } catch {
-      return path;
+      return path
     }
   }
-  const base = getBackendUrl().replace(/\/$/, '');
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${base}${cleanPath}`;
+  const base = getBackendUrl().replace(/\/$/, '')
+  const cleanPath = path.startsWith('/') ? path : `/${path}`
+  return `${base}${cleanPath}`
 }
 
 /**
@@ -81,8 +81,8 @@ export function getWebSiteUrl(): string {
     import.meta.env.PUBLIC_WEB_SITE_URL ||
     import.meta.env.WEB_SITE_URL ||
     import.meta.env.PUBLIC_BASE_URL || // Compatibilidad con configuración anterior
-    'http://localhost:4321/';
-  return url.endsWith('/') ? url : `${url}/`;
+    'http://localhost:4321/'
+  return url.endsWith('/') ? url : `${url}/`
 }
 
 /**
@@ -91,9 +91,9 @@ export function getWebSiteUrl(): string {
  * - Prod: {PUBLIC_WEB_SITE_URL}/grafana/ o PUBLIC_GRAFANA_URL si está definida
  */
 export function getGrafanaUrl(): string {
-  const explicit = import.meta.env.PUBLIC_GRAFANA_URL;
-  if (explicit) return explicit.endsWith('/') ? explicit : `${explicit}/`;
-  if (import.meta.env.DEV) return 'http://localhost:3001';
-  const base = getWebSiteUrl().replace(/\/$/, '');
-  return `${base}/grafana/`;
+  const explicit = import.meta.env.PUBLIC_GRAFANA_URL
+  if (explicit) return explicit.endsWith('/') ? explicit : `${explicit}/`
+  if (import.meta.env.DEV) return 'http://localhost:3001'
+  const base = getWebSiteUrl().replace(/\/$/, '')
+  return `${base}/grafana/`
 }

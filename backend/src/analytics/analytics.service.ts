@@ -55,7 +55,13 @@ export interface AnalyticsStats {
   topPages: { path: string; count: number }[];
   topLocations: { country: string; city?: string; count: number }[];
   countryCounts: { country: string; count: number }[];
-  cityCounts: { city: string; country: string; lat: number; lng: number; count: number }[];
+  cityCounts: {
+    city: string;
+    country: string;
+    lat: number;
+    lng: number;
+    count: number;
+  }[];
   recentVisits: RecentVisit[];
 }
 
@@ -364,8 +370,13 @@ export class AnalyticsService {
           ])
           .exec(),
         this.engagementEventModel
-          .aggregate<{ label: string; count: number }>([
-            { $match: { createdAt: { $gte: startOfRange }, eventType: 'click' } },
+          .aggregate<{
+            label: string;
+            count: number;
+          }>([
+            {
+              $match: { createdAt: { $gte: startOfRange }, eventType: 'click' },
+            },
             { $group: { _id: '$label', count: { $sum: 1 } } },
             { $sort: { count: -1 } },
             { $limit: 10 },

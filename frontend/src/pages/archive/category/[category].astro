@@ -1,19 +1,24 @@
 ---
-import PageHeader from "@components/misc/PageHeader.astro";
-import PostsArchive from "@/components/PostsArchive.jsx";
-import { fetchPosts } from "@/utils/api-blog";
-import { i18n } from "@i18n/translation";
-import I18nKey from "@i18n/i18nKey";
-import { getBackendApiUrl } from "@/lib/env";
-import MainGridLayout from "@layouts/MainGridLayout.astro";
+import PostsArchive from '@/components/PostsArchive.jsx'
+import { getBackendApiUrl } from '@/lib/env'
+import { fetchPosts } from '@/utils/api-blog'
+import PageHeader from '@components/misc/PageHeader.astro'
+import I18nKey from '@i18n/i18nKey'
+import { i18n } from '@i18n/translation'
+import MainGridLayout from '@layouts/MainGridLayout.astro'
 
 // Puedes poner aquí tus filtros si quieres
-const params = { category: Astro.params.category as string, page: 1, draft: false };
-const res = await fetchPosts(params);
-const initialPosts = res.posts || res;
-const initialPagination = res.pagination;
-const fetchUrlBase = `${getBackendApiUrl()}/blog`;
-const categoryLabel = decodeURIComponent(params.category) || i18n(I18nKey.uncategorized);
+const params = {
+  category: Astro.params.category as string,
+  page: 1,
+  draft: false,
+}
+const res = await fetchPosts(params)
+const initialPosts = res.posts || res
+const initialPagination = res.pagination
+const fetchUrlBase = `${getBackendApiUrl()}/blog`
+const categoryLabel =
+  decodeURIComponent(params.category) || i18n(I18nKey.uncategorized)
 ---
 
 <MainGridLayout

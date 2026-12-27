@@ -1,12 +1,13 @@
 <script lang="ts">
-import { onMount } from 'svelte'
-import { getPostUrlBySlug } from '@utils/url-utils.ts'
-import { i18n } from '@i18n/translation'
 import I18nKey from '@i18n/i18nKey'
+import { i18n } from '@i18n/translation'
 import { fetchPosts } from '@utils/api-blog'
+import { getPostUrlBySlug } from '@utils/url-utils.ts'
+import { onMount } from 'svelte'
 let keywordDesktop = ''
 let keywordMobile = ''
-let result: Array<{ url: string; meta: { title: string }; excerpt: string }> = []
+let result: Array<{ url: string; meta: { title: string }; excerpt: string }> =
+  []
 
 let search = async (keyword: string, isDesktop: boolean) => {
   let panel = document.getElementById('search-panel')

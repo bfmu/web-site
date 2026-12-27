@@ -1,22 +1,22 @@
 ---
-import { siteConfig } from '../config'
 import Footer from '@components/Footer.astro'
 import BackToTop from '@components/control/BackToTop.astro'
 import SideBar from '@components/widget/SideBar.astro'
-import MainLayout from "./MainLayout.astro"
-import { Icon } from 'astro-icon/components'
 import type { MarkdownHeading } from 'astro'
+import { Icon } from 'astro-icon/components'
+import { siteConfig } from '../config'
+import MainLayout from './MainLayout.astro'
 
 const hasBannerLink = !!siteConfig.banner.credit.url
 const hasBannerCredit =
   siteConfig.banner.enable && siteConfig.banner.credit.enable
 
-  interface Props {
+interface Props {
   title?: string
   description?: string
   lang?: string
-  setOGTypeArticle?: boolean;
-  headings? : MarkdownHeading[]
+  setOGTypeArticle?: boolean
+  headings?: MarkdownHeading[]
   showProfile?: boolean
   showCategories?: boolean
   showTags?: boolean
@@ -24,10 +24,22 @@ const hasBannerCredit =
   hideSidebar?: boolean
 }
 
-const { title, description, lang, setOGTypeArticle, headings = [], showProfile, showCategories, showTags, showArchiveLink, hideSidebar = false } = Astro.props
+const {
+  title,
+  description,
+  lang,
+  setOGTypeArticle,
+  headings = [],
+  showProfile,
+  showCategories,
+  showTags,
+  showArchiveLink,
+  hideSidebar = false,
+} = Astro.props
 ---
 
-<MainLayout>
+<MainLayout title={title} description={description} lang={lang} setOGTypeArticle={setOGTypeArticle}>
+    <slot slot="head" name="head"></slot>
     <!-- The pointer-events-none here prevent blocking the click event of the TOC -->
     <div class="relative max-w-[var(--page-width)] mx-auto pointer-events-auto">
         <div id="main-grid" class:list={[
