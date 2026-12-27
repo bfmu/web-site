@@ -526,6 +526,11 @@ export class AuthService {
     return this.userModel.findById(id);
   }
 
+  // Perfil para el propio usuario, sin los hashes guardados
+  toProfile(user: UserDocument): Partial<User> & { hasPassword: boolean } {
+    return { ...this.sanitizeUser(user), hasPassword: !!user.password };
+  }
+
   // Actualizar perfil del usuario
   async updateProfile(
     userId: string,
@@ -544,7 +549,7 @@ export class AuthService {
     }
 
     await user.save();
-    return this.sanitizeUser(user);
+    return this.toProfile(user);
   }
 
   // Cambiar/establecer contraseña
