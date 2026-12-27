@@ -174,7 +174,7 @@ export class AuthController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Obtener perfil del usuario autenticado' })
   async getProfile(@CurrentUser() user: any) {
-    return user;
+    return this.authService.toProfile(user);
   }
 
   @Post('promote-admin')

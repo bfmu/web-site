@@ -40,6 +40,7 @@ export function ProfileEditor(): ReactElement {
 
       // Cargar perfil actualizado del servidor
       const profile = await getProfile()
+      setUser(profile)
       setUserState(profile)
       setName(profile.name || '')
       const avatarUrl = profile.avatar || '/default-avatar.svg'
@@ -97,17 +98,9 @@ export function ProfileEditor(): ReactElement {
         avatar: avatarUrl,
       })
 
-      // Actualizar usuario en localStorage
-      const currentUser = getUser()
-      if (currentUser) {
-        const updatedUser = {
-          ...currentUser,
-          name: updatedProfile.name,
-          avatar: updatedProfile.avatar || '/default-avatar.png',
-        }
-        setUser(updatedUser)
-        setUserState(updatedUser)
-      }
+      // Reemplazar el usuario guardado, sin conservar campos anteriores
+      setUser(updatedProfile)
+      setUserState(updatedProfile)
 
       setAvatar(avatarUrl)
       setAvatarFile(null)
@@ -302,7 +295,7 @@ export function ProfileEditor(): ReactElement {
           Cambiar Contraseña
         </h2>
         <p className='text-sm text-gray-600 dark:text-gray-400 mb-6'>
-          {user.provider === 'local' && user.password
+          {user.provider === 'local' && user.hasPassword
             ? 'Actualiza tu contraseña actual'
             : 'Establece una contraseña para poder iniciar sesión con email/password además de OAuth'}
         </p>
